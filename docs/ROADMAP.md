@@ -1,59 +1,54 @@
 # Roadmap
 
-## v0.1 // MVP (current)
+## Fertig (v0.1 – v0.3 + Unreleased)
 
-- [x] Cargo workspace: models / core / cli
-- [x] EXIF metadata extraction from CR2
-- [x] FITS 16-bit writer with full astro header
-- [x] Session JSON schema v1.0
-- [x] Metadata priority chain
+- [x] Cargo workspace: models / core / cli / gui
+- [x] EXIF-Metadaten-Extraktion aus CR2 (kamadak-exif)
+- [x] rawler-Integration: echte Canon CR2 Bayer-Pixel (14-bit)
+- [x] Automatischer Crop der optischen Schwarzränder
+- [x] Bayer-Pattern-Berechnung für Canon 600D: GBRG (verifiziert)
+- [x] PEDESTAL-Keyword für Siril-Schwarzpegel-Abzug
+- [x] FITS 16-bit Writer (BITPIX=16, kein BZERO/BSCALE)
+- [x] 62 N.I.N.A.-kompatible FITS-Keywords
+- [x] Session JSON Schema v1.1
+- [x] Metadaten-Prioritätskette (file_overrides > JSON > EXIF > Defaults)
 - [x] CLI: convert / inspect / validate
-- [x] Batch conversion
-- [x] Dry-run mode
+- [x] Batch-Verzeichniskonvertierung (inkl. Dry-Run)
+- [x] Per-Datei Metadaten-Overrides
+- [x] Tauri + Svelte GUI (macOS .app, 7.9 MB)
+- [x] GUI: Session-Formular mit EXIF-Vorausfüllung
+- [x] GUI: Drag & Drop Dateien + Ordner (rekursiver Scan)
+- [x] GUI: JSON laden/speichern mit konfigurierbarem Dateinamen-Muster
+- [x] GUI: Hilfe-Dialog DE/EN (6 Tabs inkl. About)
+- [x] GUI: Dark Matters Logo als App-Icon
+- [x] Homebrew Formula (Formula/astroraw-o-matic.rb)
+- [x] GitHub Actions Release-Workflow (4 Plattformen)
+- [x] N.I.N.A. Bridge Plugin Scaffold (C#, kein Windows nötig)
+- [x] Photometrische Verifikation in Siril (< 3% Abweichung, Horsehead Nebula)
 
-## v0.2 // Real pixels
+---
 
-- [ ] LibRaw FFI integration (`read_raw_bayer` returns real data)
-- [ ] BZERO=32768 + BSCALE=1.0 for correct unsigned 16-bit FITS storage
-- [ ] Black level / white level from LibRaw
-- [ ] Progress output during batch conversion
+## Offen
 
-## v0.3 // More cameras
+### Kurzfristig
 
-- [ ] Canon CR3
-- [ ] Nikon NEF
-- [ ] Sony ARW
-- [ ] Fujifilm RAF (X-Trans pattern)
+- [ ] Shell-Completions (bash, zsh, fish, PowerShell)
+- [ ] N.I.N.A. Plugin: echte IPlugin-Implementierung (Windows + N.I.N.A. nötig)
+- [ ] N.I.N.A. Plugin: WPF-UI vervollständigen
+- [ ] CHANGELOG für nächstes Release finalisieren und `v0.4.0` taggen
 
-## v0.4 // Polish
+### Mittelfristig
 
-- [ ] Shell completions (bash, zsh, fish, PowerShell)
-- [ ] Homebrew formula (macOS)
-- [ ] Windows installer / MSI
-- [ ] JSON log file output (`--log-file`)
-- [ ] CI/CD: GitHub Actions for cross-platform release builds
+- [ ] Canon CR3-Unterstützung
+- [ ] Nikon NEF-Unterstützung
+- [ ] Sony ARW-Unterstützung
+- [ ] Fujifilm RAF (X-Trans Pattern)
+- [ ] Fortschrittsanzeige bei Batch-Konvertierung in der GUI
+- [ ] FITS-Header-Vorschau in der GUI
 
-## v0.5 // GUI prototype
+### Langfristig
 
-- [ ] Tauri GUI frontend
-- [ ] Drag & drop RAW files
-- [ ] Session form (object, equipment, location, frame type)
-- [ ] Equipment presets
-- [ ] FITS header preview
-- [ ] Batch progress bar
-- [ ] Error list
-
-## v0.6 // N.I.N.A. Bridge Plugin
-
-- [ ] N.I.N.A. Bridge Plugin (C# // Windows)
-- [ ] Automatic conversion after each N.I.N.A. exposure
-- [ ] Session metadata from N.I.N.A. profile (target, filter, telescope)
-- [ ] Plugin settings UI in N.I.N.A.
-- [ ] Async conversion (no blocking of acquisition sequence)
-- [ ] N.I.N.A. log integration
-
-## Future
-
-- [ ] Optional debayering (for preview / quick-look)
-- [ ] Auto-stretch preview in GUI
-- [ ] Ekos / Sequence Generator Pro integration
+- [ ] Optionales Debayering (für Preview / Quick-Look)
+- [ ] Auto-Stretch Preview in der GUI
+- [ ] Ekos / Sequence Generator Pro Integration
+- [ ] Windows Installer / MSI

@@ -4,8 +4,8 @@
 
 🇩🇪 [Deutsche Version / German version](README.de.md)
 
-> **⚠️ Early Alpha // not ready for production use.**
-> The core architecture and CLI are in place, but RAW pixel extraction is not yet fully implemented. Expect breaking changes. Feedback and contributions welcome.
+> **Beta // CLI and GUI are production-ready for Canon CR2. Additional camera formats are in progress.**
+> Feedback and contributions welcome.
 
 > *"Space is big. You just won't believe how vastly, hugely, mind-bogglingly big it is. And it turns out, so are CR2 files."*
 
@@ -38,16 +38,18 @@ Existing RAW-to-FITS tools tend to be technically dated, weakly documented, and 
 
 ## Features
 
-- Convert Canon CR2 RAW files to FITS
-- Preserve RAW Bayer data without debayering (astronomer-friendly)
+- Convert Canon CR2 RAW files to FITS (real 14-bit Bayer pixel data)
+- Preserve RAW Bayer mosaic without debayering (astronomer-friendly)
 - Automatically extract EXIF metadata (camera, exposure, ISO, date, focal length)
 - Apply session metadata from JSON (object, telescope, filter, location, observer…)
-- Full FITS header with all standard and astro-specific keywords
+- 62 N.I.N.A.-compatible FITS header keywords
+- Correct Bayer pattern for Canon 600D: GBRG (photometrically verified, < 3% deviation)
 - Frame type classification: Light, Dark, Flat, Bias
-- Batch directory conversion
+- Batch directory conversion with optional recursion
 - Dry-run mode
 - Per-file metadata overrides
-- Machine-readable JSON logging
+- Tauri + Svelte GUI with drag & drop (files and folders)
+- N.I.N.A. Bridge Plugin scaffold (C#)
 
 ---
 
@@ -88,8 +90,11 @@ alias arom='astroraw-o-matic'
 brew tap lindekai/astroraw-o-matic https://github.com/lindekai/AstroRAW-o-Matic
 brew install astroraw-o-matic
 ```
-### Windows // binary releases planned
-### Linux // binary releases planned
+
+### macOS / Windows / Linux — binary releases
+
+Pre-built binaries for macOS (arm64 + x86_64), Linux (x86_64) and Windows (x86_64)
+are attached to each [GitHub release](https://github.com/lindekai/AstroRAW-o-Matic/releases).
 
 ---
 
@@ -272,18 +277,20 @@ AstroRAW-o-Matic
 ├── crates/
 │   ├── astroraw-models/     # Shared data models (session JSON, FITS header, frame types)
 │   ├── astroraw-core/       # Engine: RAW reading, metadata resolution, FITS writing
-│   └── astroraw-cli/        # CLI frontend (uses core, no UI deps)
-└── (future) crates/
-    └── astroraw-gui/        # Tauri GUI // same core, different frontend
+│   ├── astroraw-cli/        # CLI frontend (uses core, no UI deps)
+│   └── astroraw-gui/        # Tauri + Svelte GUI // same core, different frontend
+└── integrations/
+    └── nina-plugin/         # N.I.N.A. Bridge Plugin scaffold (C#)
 ```
 
-The engine is UI-free. The CLI is a thin layer over the engine. The future GUI will be another thin layer over the same engine.
+The engine is UI-free. CLI and GUI are both thin layers over the same core.
 
 ---
 
-## N.I.N.A. Integration (planned)
+## N.I.N.A. Integration
 
-An optional **Bridge Plugin** for [N.I.N.A.](https://nighttime-imaging.eu/) is planned.
+An optional **Bridge Plugin** for [N.I.N.A.](https://nighttime-imaging.eu/) is in development.
+The C# scaffold is ready; full IPlugin implementation requires a Windows machine with N.I.N.A. installed.
 
 ```
 N.I.N.A. Session (Windows)
@@ -307,19 +314,23 @@ See [`integrations/nina-plugin/`](integrations/nina-plugin/) for architecture, s
 ## Roadmap
 
 - [x] Canon CR2 EXIF metadata extraction
-- [x] FITS 16-bit writer with full header
-- [x] Session JSON metadata model
+- [x] rawler integration: real 14-bit Bayer pixel data
+- [x] FITS 16-bit writer with 62 N.I.N.A.-compatible keywords
+- [x] Bayer pattern GBRG verified (Canon 600D, < 3% photometric deviation)
+- [x] Session JSON metadata model (v1.1)
 - [x] CLI: convert, inspect, validate
-- [x] Batch directory conversion
+- [x] Batch directory conversion with dry-run
 - [x] Per-file metadata overrides
-- [ ] LibRaw integration for actual pixel data extraction
-- [ ] BZERO/BSCALE for proper unsigned FITS mapping
+- [x] Homebrew formula
+- [x] GitHub Actions cross-platform release builds
+- [x] Tauri + Svelte GUI (macOS .app)
+- [x] GUI: drag & drop files and folders
+- [x] N.I.N.A. Bridge Plugin scaffold (C#)
+- [ ] N.I.N.A. Plugin: full IPlugin implementation (Windows)
 - [ ] Canon CR3 support
 - [ ] Nikon NEF support
 - [ ] Sony ARW support
 - [ ] Shell completions (bash, zsh, fish)
-- [x] Homebrew formula (Formula/astroraw-o-matic.rb)
-- [ ] Tauri GUI
 
 ---
 
@@ -342,8 +353,7 @@ cargo run --bin astroraw-o-matic -- --help
 ### Prerequisites
 
 - Rust 1.75+ (install via [rustup](https://rustup.rs))
-- No C dependencies required for current build
-- Future LibRaw integration will require a C compiler and LibRaw headers
+- No C dependencies required
 
 ---
 

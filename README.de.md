@@ -2,8 +2,8 @@
 
 **Mostly harmless RAW conversion.**
 
-> **⚠️ Frühes Alpha-Stadium // noch nicht für den Produktivbetrieb geeignet.**
-> Die Kernarchitektur und CLI sind funktionsfähig, aber das Projekt befindet sich in aktiver Entwicklung. Breaking Changes sind möglich. Feedback und Beiträge sind willkommen.
+> **Beta // CLI und GUI sind produktionsbereit für Canon CR2. Weitere Kameraformate sind in Entwicklung.**
+> Feedback und Beiträge sind willkommen.
 
 > *„Der Weltraum ist groß. Du wirst nicht glauben, wie unvorstellbar, unfassbar, schwindelerregend groß er ist. Und CR2-Dateien sind es auch."*
 
@@ -36,15 +36,18 @@ Bestehende RAW-zu-FITS-Tools sind technisch veraltet, schlecht dokumentiert und 
 
 ## Features
 
-- Canon CR2 RAW-Dateien in FITS konvertieren
-- RAW-Bayer-Daten ohne Debayering erhalten (astrofreundlich)
+- Canon CR2 RAW-Dateien in FITS konvertieren (echte 14-bit Bayer-Pixel)
+- RAW-Bayer-Mosaik ohne Debayering erhalten (astrofreundlich)
 - EXIF-Metadaten automatisch extrahieren (Kamera, Belichtung, ISO, Datum, Brennweite)
 - Session-Metadaten aus JSON anwenden (Objekt, Teleskop, Filter, Standort, Beobachter …)
-- Vollständiger FITS-Header mit Standard- und Astro-spezifischen Keywords
+- 62 N.I.N.A.-kompatible FITS-Header-Keywords
+- Korrektes Bayer-Pattern für Canon 600D: GBRG (photometrisch verifiziert, < 3% Abweichung)
 - Frame-Typ-Klassifizierung: Light, Dark, Flat, Bias
-- Batch-Verzeichniskonvertierung
+- Batch-Verzeichniskonvertierung mit optionaler Rekursion
 - Dry-Run-Modus
 - Datei-spezifische Metadaten-Overrides
+- Tauri + Svelte GUI mit Drag & Drop (Dateien und Ordner)
+- N.I.N.A. Bridge Plugin Scaffold (C#)
 
 ---
 
@@ -79,9 +82,17 @@ Zum PATH hinzufügen oder Alias anlegen:
 alias arom='astroraw-o-matic'
 ```
 
-### macOS (Homebrew) // demnächst
-### Windows // Binary-Releases geplant
-### Linux // Binary-Releases geplant
+### macOS (Homebrew)
+
+```bash
+brew tap lindekai/astroraw-o-matic https://github.com/lindekai/AstroRAW-o-Matic
+brew install astroraw-o-matic
+```
+
+### macOS / Windows / Linux — Binary-Releases
+
+Vorgefertigte Binaries für macOS (arm64 + x86_64), Linux (x86_64) und Windows (x86_64)
+sind jedem [GitHub Release](https://github.com/lindekai/AstroRAW-o-Matic/releases) beigefügt.
 
 ---
 
@@ -264,9 +275,10 @@ AstroRAW-o-Matic
 ├── crates/
 │   ├── astroraw-models/     # Gemeinsame Datenmodelle
 │   ├── astroraw-core/       # Engine: RAW lesen, Metadaten auflösen, FITS schreiben
-│   └── astroraw-cli/        # CLI-Frontend (nutzt Core, keine UI-Abhängigkeiten)
-└── (zukünftig)
-    └── astroraw-gui/        # Tauri-GUI // gleiche Engine, anderes Frontend
+│   ├── astroraw-cli/        # CLI-Frontend (nutzt Core, keine UI-Abhängigkeiten)
+│   └── astroraw-gui/        # Tauri + Svelte GUI // gleiche Engine, anderes Frontend
+└── integrations/
+    └── nina-plugin/         # N.I.N.A. Bridge Plugin Scaffold (C#)
 ```
 
 ---
@@ -274,18 +286,23 @@ AstroRAW-o-Matic
 ## Roadmap
 
 - [x] Canon CR2 EXIF-Metadaten-Extraktion
-- [x] FITS 16-bit-Writer mit vollständigem Header
-- [x] Session-JSON-Metadatenmodell
+- [x] rawler-Integration: echte 14-bit Bayer-Pixel
+- [x] FITS 16-bit-Writer mit 62 N.I.N.A.-kompatiblen Keywords
+- [x] Bayer-Pattern GBRG verifiziert (Canon 600D, < 3% Abweichung)
+- [x] Session-JSON-Metadatenmodell (v1.1)
 - [x] CLI: convert, inspect, validate
-- [x] Batch-Verzeichniskonvertierung
-- [x] Optische Schwarzränder automatisch zuschneiden
+- [x] Batch-Verzeichniskonvertierung mit Dry-Run
 - [x] Datei-spezifische Metadaten-Overrides
+- [x] Homebrew-Formel
+- [x] GitHub Actions Cross-Platform Release-Builds
+- [x] Tauri + Svelte GUI (macOS .app)
+- [x] GUI: Drag & Drop für Dateien und Ordner
+- [x] N.I.N.A. Bridge Plugin Scaffold (C#)
+- [ ] N.I.N.A. Plugin: vollständige IPlugin-Implementierung (Windows)
 - [ ] Canon CR3-Unterstützung
 - [ ] Nikon NEF-Unterstützung
 - [ ] Sony ARW-Unterstützung
 - [ ] Shell-Vervollständigungen (bash, zsh, fish)
-- [ ] Homebrew-Formel
-- [ ] Tauri-GUI
 
 ---
 

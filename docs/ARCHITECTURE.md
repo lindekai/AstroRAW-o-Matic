@@ -6,12 +6,10 @@
 AstroRAW-o-Matic (Cargo workspace)
 ├── crates/astroraw-models   // shared data types, no logic
 ├── crates/astroraw-core     // engine: RAW in, FITS out
-└── crates/astroraw-cli      // CLI frontend
-```
-
-Future:
-```
-└── crates/astroraw-gui      // Tauri GUI frontend (same engine)
+├── crates/astroraw-cli      // CLI frontend
+└── crates/astroraw-gui/     // Tauri + Svelte GUI frontend
+    ├── frontend/            //   Svelte app
+    └── src-tauri/           //   Rust backend (Tauri commands)
 ```
 
 ---
@@ -20,7 +18,7 @@ Future:
 
 Pure data types. No I/O, no logic. Shared by core and all frontends.
 
-- `SessionMetadata` // the session JSON schema
+- `SessionMetadata` // the session JSON schema (v1.1)
 - `FitsHeader` / `FitsHeaderRecord` / `FitsValue` // FITS header representation
 - `RawMetadata` // metadata extracted from RAW EXIF
 - `FrameType` // Light / Dark / Flat / Bias
@@ -33,9 +31,12 @@ Pure data types. No I/O, no logic. Shared by core and all frontends.
 The engine. No CLI or GUI dependencies.
 
 ### raw::reader
-Reads EXIF from RAW files using `kamadak-exif`. Returns `RawMetadata`.
+Reads Canon CR2 files using `rawler` (Bayer pixel data, 14-bit) and
+`kamadak-exif` (EXIF metadata). Returns `RawMetadata` + `RawPixelData`.
 
-Future: LibRaw FFI for actual pixel data.
+Bayer-Pattern-Berechnung: `shift_bayer_pattern()` ermittelt das effektive
+Muster nach dem rawler-Crop. Canon 600D bei Crop (152, 56) → **GBRG**.
+Nicht ohne neuen Siril-PCC-Test ändern.
 
 ### metadata::resolver
 Merges four metadata sources into one `FitsHeader` + warning list.
@@ -51,6 +52,8 @@ Writes a FITS 2880-byte-block-aligned file from a `FitsHeader` + `RawPixelData`.
 - Mandatory header block
 - Data block (16-bit big-endian integers, Bayer mosaic)
 - Pad to block boundary
+- **Kein BZERO/BSCALE** — Canon 14-bit (0..16383) passt in signed 16-bit
+- **PEDESTAL=2046** — Siril subtrahiert Schwarzpegel vor Debayering
 
 ### session::loader
 Reads and deserializes a session JSON file into `SessionMetadata`.
@@ -81,13 +84,34 @@ Thin layer. Parses `clap` args, builds a `ConvertRequest`, calls the engine, ren
 
 ---
 
+## astroraw-gui
+
+Tauri + Svelte GUI. Uses `astroraw-core` directly via Tauri commands — no subprocess.
+
+### Svelte components
+- `App.svelte` // root layout, toolbar, drag & drop zone
+- `SessionForm.svelte` // session metadata form with EXIF pre-fill
+- `FileList.svelte` // file list with add/remove/clear, folder support
+- `ConvertPanel.svelte` // output dir, overwrite toggle, convert button
+- `ResultsPanel.svelte` // conversion results display
+- `HelpDialog.svelte` // help modal DE/EN, 6 tabs incl. About
+- `Footer.svelte` // version, Dark Matters link, author
+
+### Tauri commands (src-tauri/src/commands.rs)
+- `convert_files` // calls `astroraw-core::convert_batch()`
+- `inspect_file` // calls `astroraw-core::read_metadata()`
+- `pick_folder` // native folder picker dialog
+- `load_session` / `save_session` // JSON read/write via tauri-plugin-dialog
+
+---
+
 ## Data flow (convert)
 
 ```
-CLI args + session.json
-        │
-        ▼
-  ConvertRequest
+CLI args + session.json   OR   GUI form + file list
+        │                              │
+        ▼                              ▼
+  ConvertRequest ─────────────────────►
         │
         ├─► collect_raw_files()
         │         │
@@ -98,9 +122,9 @@ CLI args + session.json
                   │
                   for each file:
                   │
-                  ├─► RawReader::read_metadata()  →  RawMetadata
+                  ├─► RawReader::read_metadata()  →  RawMetadata (kamadak-exif)
+                  ├─► RawReader::read_raw_bayer()  →  RawPixelData (rawler)
                   ├─► MetadataResolver::resolve()  →  FitsHeader + warnings
-                  ├─► RawReader::read_raw_bayer()  →  RawPixelData
                   └─► FitsWriter::write()          →  .fits file
 ```
 
@@ -123,33 +147,11 @@ For each output field, the resolver walks this chain and takes the first non-Non
 
 - BITPIX = 16 (signed 16-bit integers)
 - RAW Bayer pixel values stored as-is (no demosaicing)
-- BZERO / BSCALE for proper unsigned-to-signed mapping: planned for next milestone
+- Kein BZERO/BSCALE — Canon 14-bit passt ohne Offset in signed 16-bit
+- Kein ROWORDER — verursacht Bild-Flip und Bayer-Pattern-Verschiebung in Siril
 - All header blocks aligned to 2880 bytes
 - END card always present
 - HISTORY record added by default
-
----
-
-## LibRaw integration plan
-
-The current `RawReader::read_raw_bayer()` returns a zero-filled placeholder.
-
-The interface is:
-
-```rust
-pub fn read_raw_bayer(path: &Path) -> Result<RawPixelData>
-```
-
-Replacing the body with LibRaw FFI calls (via `libraw-sys` or a hand-written binding) is the next major milestone. The rest of the codebase does not need to change.
-
----
-
-## GUI preparation
-
-The GUI will:
-1. Use `astroraw-core` directly (same engine, no subprocess)
-2. Build a `SessionMetadata` from form fields
-3. Call `convert_batch()` with progress callbacks (to be added to `ConvertRequest`)
-4. Display warnings and errors from `ConvertResult`
-
-The separation between `astroraw-models`, `astroraw-core`, and the frontend is the key design invariant.
+- 62 N.I.N.A.-kompatible Keywords (Mandatory, Software, Belichtung, Kamera,
+  Bayer/Pixel, Teleskop/Mount, Standort, Zielobjekt, Filter, Fokussierer,
+  Rotator, Wetter, WCS)

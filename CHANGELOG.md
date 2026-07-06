@@ -9,6 +9,23 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Folder picker und Ordner-Drag & Drop in der GUI (rekursiver CR2-Scan)
+- Dark Matters Logo als App-Icon (im Release-Build sichtbar)
+- N.I.N.A. Bridge Plugin Scaffold (C#): Plugin.cs, BridgeService.cs, MetadataBuilder.cs
+- N.I.N.A.-kompatibles FITS-Header-Set (62 Keywords, alle Gruppen)
+- N.I.N.A. Plugin UI Preview und WPF Settings View (PluginOptionsView.xaml)
+- Homebrew Formula (`Formula/astroraw-o-matic.rb`) mit Auto-Update im Release-Workflow
+- GitHub Actions Release-Workflow für Cross-Platform-Builds (macOS arm64/x86_64, Linux, Windows)
+
+### Fixed
+- BZERO=32768 entfernt — Canon 14-bit RAW (0..16383) passt in signed 16-bit ohne Offset
+- ROWORDER entfernt — verursachte Bild-Flip und Bayer-Pattern-Verschiebung in Siril
+- clearAll() in der GUI synchronisiert korrekt zurück zu `selectedFiles` im Parent
+
+### Docs
+- HANDOVER.md für Session-Kontinuität bei Wechsel auf andere Rechner
+
 ---
 
 ## [0.3.0] // 2026-05-17

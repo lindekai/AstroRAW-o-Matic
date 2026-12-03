@@ -1,6 +1,5 @@
 use astroraw_models::{FitsHeader, FrameType, RawMetadata, SessionMetadata};
 use chrono::Utc;
-use tracing::warn;
 
 pub struct ResolvedMetadata {
     pub header: FitsHeader,
@@ -15,7 +14,11 @@ pub struct MetadataResolver<'a> {
 
 impl<'a> MetadataResolver<'a> {
     pub fn new(session: &'a SessionMetadata, raw: RawMetadata, filename: &str) -> Self {
-        Self { session, raw, filename: filename.to_string() }
+        Self {
+            session,
+            raw,
+            filename: filename.to_string(),
+        }
     }
 
     pub fn resolve(
@@ -27,25 +30,33 @@ impl<'a> MetadataResolver<'a> {
         let mut warnings = Vec::new();
 
         let file_override = self.session.file_overrides.get(&self.filename);
-        let eq   = self.session.equipment.as_ref();
-        let cam  = eq.and_then(|e| e.camera.as_ref());
-        let loc  = self.session.location.as_ref();
-        let tgt  = self.session.target.as_ref();
-        let wx   = self.session.weather.as_ref();
-        let wcs  = self.session.wcs.as_ref();
-        let out  = self.session.output.as_ref();
-        let mnt  = eq.and_then(|e| e.mount.as_ref());
-        let foc  = eq.and_then(|e| e.focuser.as_ref());
-        let rot  = eq.and_then(|e| e.rotator.as_ref());
-        let fw   = eq.and_then(|e| e.filter_wheel.as_ref());
+        let eq = self.session.equipment.as_ref();
+        let cam = eq.and_then(|e| e.camera.as_ref());
+        let loc = self.session.location.as_ref();
+        let tgt = self.session.target.as_ref();
+        let wx = self.session.weather.as_ref();
+        let wcs = self.session.wcs.as_ref();
+        let out = self.session.output.as_ref();
+        let mnt = eq.and_then(|e| e.mount.as_ref());
+        let foc = eq.and_then(|e| e.focuser.as_ref());
+        let rot = eq.and_then(|e| e.rotator.as_ref());
+        let fw = eq.and_then(|e| e.filter_wheel.as_ref());
 
         // ── 1. Mandatory FITS ─────────────────────────────────────────────────
-        header.push_bool("SIMPLE",  true, "Conforms to FITS standard");
-        header.push_int ("BITPIX",  16,   "16-bit unsigned integers");
-        header.push_int ("NAXIS",   2,    "Number of array dimensions");
-        header.push_int ("NAXIS1",  self.raw.width.unwrap_or(0) as i64,  "Image width in pixels");
-        header.push_int ("NAXIS2",  self.raw.height.unwrap_or(0) as i64, "Image height in pixels");
-        header.push_bool("EXTEND",  true, "Extensions are permitted");
+        header.push_bool("SIMPLE", true, "Conforms to FITS standard");
+        header.push_int("BITPIX", 16, "16-bit unsigned integers");
+        header.push_int("NAXIS", 2, "Number of array dimensions");
+        header.push_int(
+            "NAXIS1",
+            self.raw.width.unwrap_or(0) as i64,
+            "Image width in pixels",
+        );
+        header.push_int(
+            "NAXIS2",
+            self.raw.height.unwrap_or(0) as i64,
+            "Image height in pixels",
+        );
+        header.push_bool("EXTEND", true, "Extensions are permitted");
         // Note: no BZERO/BSCALE — Canon 14-bit RAW fits in signed 16-bit (0..16383)
         // BZERO=32768 would shift all values by +32768 causing wrong color interpretation
 
@@ -70,39 +81,56 @@ impl<'a> MetadataResolver<'a> {
 
         match self.raw.exposure_time {
             Some(t) => {
-                header.push_float("EXPTIME",  t, "Exposure duration [s]");
+                header.push_float("EXPTIME", t, "Exposure duration [s]");
                 header.push_float("EXPOSURE", t, "Exposure duration [s] (alias)");
             }
             None => warnings.push(
-                "The universe refused to provide EXPTIME. Please supply it via metadata JSON.".to_string()
+                "The universe refused to provide EXPTIME. Please supply it via metadata JSON."
+                    .to_string(),
             ),
         }
 
         // DATE-OBS priority: file_override > session.date_obs > session_date+time > EXIF
-        let date_obs = file_override.and_then(|f| f.date_obs.clone())
+        let date_obs = file_override
+            .and_then(|f| f.date_obs.clone())
             .or_else(|| self.session.date_obs.clone())
-            .or_else(|| match (&self.session.session_date, &self.session.session_time) {
-                (Some(d), Some(t)) => Some(format!("{}T{}", d, t)),
-                (Some(d), None)    => Some(d.clone()),
-                _ => None,
-            })
-            .or_else(|| self.raw.date_obs.map(|d| d.format("%Y-%m-%dT%H:%M:%S%.3f").to_string()));
+            .or_else(
+                || match (&self.session.session_date, &self.session.session_time) {
+                    (Some(d), Some(t)) => Some(format!("{}T{}", d, t)),
+                    (Some(d), None) => Some(d.clone()),
+                    _ => None,
+                },
+            )
+            .or_else(|| {
+                self.raw
+                    .date_obs
+                    .map(|d| d.format("%Y-%m-%dT%H:%M:%S%.3f").to_string())
+            });
 
         match date_obs {
             Some(ref d) => {
                 header.push_str("DATE-OBS", d, "UTC date/time of exposure start");
                 header.push_str("DATE-LOC", d, "Local date/time of exposure start");
                 // MJD-OBS: days since 1858-11-17T00:00:00 UTC
-                if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(&format!("{}Z", d.trim_end_matches('Z'))) {
+                if let Ok(dt) =
+                    chrono::DateTime::parse_from_rfc3339(&format!("{}Z", d.trim_end_matches('Z')))
+                {
                     let mjd = (dt.timestamp() as f64 / 86400.0) + 40587.0;
                     header.push_float("MJD-OBS", mjd, "Modified Julian Date of exposure start");
                     if let Some(exp) = self.raw.exposure_time {
                         let mjd_avg = mjd + exp / 172800.0;
-                        header.push_float("MJD-AVG", mjd_avg, "Modified Julian Date of exposure midpoint");
+                        header.push_float(
+                            "MJD-AVG",
+                            mjd_avg,
+                            "Modified Julian Date of exposure midpoint",
+                        );
                     }
                 }
             }
-            None => warnings.push("DATE-OBS could not be determined. Supply it via --date-obs or session JSON.".to_string()),
+            None => warnings.push(
+                "DATE-OBS could not be determined. Supply it via --date-obs or session JSON."
+                    .to_string(),
+            ),
         }
 
         // ISO / gain
@@ -112,9 +140,15 @@ impl<'a> MetadataResolver<'a> {
         }
 
         // ── 4. Camera ─────────────────────────────────────────────────────────
-        let instrument = self.raw.camera_model.clone()
+        let instrument = self
+            .raw
+            .camera_model
+            .clone()
             .or_else(|| cam.and_then(|c| c.model.clone()))
-            .unwrap_or_else(|| { warnings.push("INSTRUME unknown.".to_string()); "Unknown".to_string() });
+            .unwrap_or_else(|| {
+                warnings.push("INSTRUME unknown.".to_string());
+                "Unknown".to_string()
+            });
         header.push_str("INSTRUME", &instrument, "Camera model");
 
         if let Some(id) = cam.and_then(|c| c.camera_id.as_deref()) {
@@ -160,13 +194,10 @@ impl<'a> MetadataResolver<'a> {
         }
 
         // Bayer pattern
-        let bayer = self.raw.bayer_pattern.clone()
-            .or_else(|| cam.and_then(|c| c.bayer_y_offset.map(|_| String::new())));
-
         if let Some(ref bp) = self.raw.bayer_pattern {
             if bp != "UNKNOWN" {
                 header.push_str("BAYERPAT", bp, "Bayer color filter array pattern");
-                header.push_str("CFATYPE",  bp, "Color filter array type");
+                header.push_str("CFATYPE", bp, "Color filter array type");
                 header.push_str("COLORTYP", "RAW", "Color type: RAW Bayer mosaic");
                 let xoff = cam.and_then(|c| c.bayer_x_offset).unwrap_or(0);
                 let yoff = cam.and_then(|c| c.bayer_y_offset).unwrap_or(0);
@@ -184,7 +215,11 @@ impl<'a> MetadataResolver<'a> {
         // Black / White / WB
         if let Some(bl) = self.raw.black_level {
             header.push_int("BLACKLVL", bl as i64, "Black level (ADU)");
-            header.push_int("PEDESTAL", bl as i64, "Black level pedestal for Siril (ADU)");
+            header.push_int(
+                "PEDESTAL",
+                bl as i64,
+                "Black level pedestal for Siril (ADU)",
+            );
         }
         if let Some(wl) = self.raw.white_level {
             header.push_int("WHITELEV", wl as i64, "White/saturation level (ADU)");
@@ -192,9 +227,17 @@ impl<'a> MetadataResolver<'a> {
         if let Some(wb) = self.raw.wb_coeffs {
             let [r, g, b, _] = wb;
             if !r.is_nan() && g != 0.0 {
-                header.push_float("CBLACK_R", (r / g) as f64, "WB coefficient Red (norm. to G)");
-                header.push_float("CBLACK_G", 1.0_f64,        "WB coefficient Green (reference)");
-                header.push_float("CBLACK_B", (b / g) as f64, "WB coefficient Blue (norm. to G)");
+                header.push_float(
+                    "CBLACK_R",
+                    (r / g) as f64,
+                    "WB coefficient Red (norm. to G)",
+                );
+                header.push_float("CBLACK_G", 1.0_f64, "WB coefficient Green (reference)");
+                header.push_float(
+                    "CBLACK_B",
+                    (b / g) as f64,
+                    "WB coefficient Blue (norm. to G)",
+                );
             }
         }
 
@@ -211,7 +254,7 @@ impl<'a> MetadataResolver<'a> {
         let aperture = eq.and_then(|e| e.aperture).or(self.raw.aperture);
         if let Some(ap) = aperture.filter(|&a| a > 0.0) {
             header.push_float("APERTURE", ap, "Aperture diameter [mm]");
-            header.push_float("APTDIA",   ap, "Aperture diameter [mm]");
+            header.push_float("APTDIA", ap, "Aperture diameter [mm]");
             if let Some(fl) = focallen {
                 header.push_float("FOCRATIO", fl / ap, "Focal ratio (f/number)");
             }
@@ -258,7 +301,8 @@ impl<'a> MetadataResolver<'a> {
         }
 
         // ── 7. Target / Object ────────────────────────────────────────────────
-        let object = object_cli.map(|s| s.to_string())
+        let object = object_cli
+            .map(|s| s.to_string())
             .or_else(|| file_override.and_then(|f| f.object.clone()))
             .or_else(|| self.session.object.clone())
             .or_else(|| tgt.and_then(|t| t.name.clone()));
@@ -279,7 +323,8 @@ impl<'a> MetadataResolver<'a> {
         if let Some(fwn) = fw.and_then(|f| f.name.as_deref()) {
             header.push_str("FWHEEL", fwn, "Filter wheel name");
         }
-        let filter = file_override.and_then(|f| f.filter.clone())
+        let filter = file_override
+            .and_then(|f| f.filter.clone())
             .or_else(|| eq.and_then(|e| e.filter.clone()));
         if let Some(ref flt) = filter {
             header.push_str("FILTER", flt, "Filter name");
@@ -290,14 +335,14 @@ impl<'a> MetadataResolver<'a> {
             header.push_str("FOCNAME", fn_, "Focuser device name");
         }
         if let Some(fp) = foc.and_then(|f| f.position) {
-            header.push_int("FOCPOS",   fp as i64, "Focuser position [steps]");
+            header.push_int("FOCPOS", fp as i64, "Focuser position [steps]");
             header.push_int("FOCUSPOS", fp as i64, "Focuser position [steps] (alias)");
         }
         if let Some(fs) = foc.and_then(|f| f.step_size) {
             header.push_float("FOCUSSZ", fs, "Focuser step size [µm]");
         }
         if let Some(ft) = foc.and_then(|f| f.temperature) {
-            header.push_float("FOCTEMP",  ft, "Focuser temperature [°C]");
+            header.push_float("FOCTEMP", ft, "Focuser temperature [°C]");
             header.push_float("FOCUSTEM", ft, "Focuser temperature [°C] (alias)");
         }
 
@@ -306,7 +351,7 @@ impl<'a> MetadataResolver<'a> {
             header.push_str("ROTNAME", rn, "Rotator device name");
         }
         if let Some(ra) = rot.and_then(|r| r.mechanical_angle) {
-            header.push_float("ROTATOR",  ra, "Rotator mechanical angle [deg]");
+            header.push_float("ROTATOR", ra, "Rotator mechanical angle [deg]");
             header.push_float("ROTATANG", ra, "Rotator mechanical angle [deg] (alias)");
         }
         if let Some(rs) = rot.and_then(|r| r.step_size) {
@@ -314,36 +359,86 @@ impl<'a> MetadataResolver<'a> {
         }
 
         // ── 11. Weather ───────────────────────────────────────────────────────
-        if let Some(v) = wx.and_then(|w| w.cloud_cover)   { header.push_float("CLOUDCVR", v, "Cloud coverage [%]"); }
-        if let Some(v) = wx.and_then(|w| w.dew_point)     { header.push_float("DEWPOINT", v, "Dew point [°C]"); }
-        if let Some(v) = wx.and_then(|w| w.humidity)      { header.push_float("HUMIDITY", v, "Relative humidity [%]"); }
-        if let Some(v) = wx.and_then(|w| w.pressure)      { header.push_float("PRESSURE", v, "Atmospheric pressure [hPa]"); }
-        if let Some(v) = wx.and_then(|w| w.sky_brightness){ header.push_float("SKYBRGHT", v, "Sky brightness [lux]"); }
-        if let Some(v) = wx.and_then(|w| w.mpsas)         { header.push_float("MPSAS",    v, "Sky quality [mag/arcsec²]"); }
-        if let Some(v) = wx.and_then(|w| w.sky_temp)      { header.push_float("SKYTEMP",  v, "Sky temperature [°C]"); }
-        if let Some(v) = wx.and_then(|w| w.star_fwhm)     { header.push_float("STARFWHM", v, "Star FWHM [arcsec]"); }
-        if let Some(v) = wx.and_then(|w| w.ambient_temp)  { header.push_float("AMBTEMP",  v, "Ambient temperature [°C]"); }
-        if let Some(v) = wx.and_then(|w| w.wind_direction){ header.push_float("WINDDIR",  v, "Wind direction [deg, 0=N]"); }
-        if let Some(v) = wx.and_then(|w| w.wind_gust)     { header.push_float("WINDGUST", v, "Wind gust speed [kph]"); }
-        if let Some(v) = wx.and_then(|w| w.wind_speed)    { header.push_float("WINDSPD",  v, "Wind speed [kph]"); }
+        if let Some(v) = wx.and_then(|w| w.cloud_cover) {
+            header.push_float("CLOUDCVR", v, "Cloud coverage [%]");
+        }
+        if let Some(v) = wx.and_then(|w| w.dew_point) {
+            header.push_float("DEWPOINT", v, "Dew point [°C]");
+        }
+        if let Some(v) = wx.and_then(|w| w.humidity) {
+            header.push_float("HUMIDITY", v, "Relative humidity [%]");
+        }
+        if let Some(v) = wx.and_then(|w| w.pressure) {
+            header.push_float("PRESSURE", v, "Atmospheric pressure [hPa]");
+        }
+        if let Some(v) = wx.and_then(|w| w.sky_brightness) {
+            header.push_float("SKYBRGHT", v, "Sky brightness [lux]");
+        }
+        if let Some(v) = wx.and_then(|w| w.mpsas) {
+            header.push_float("MPSAS", v, "Sky quality [mag/arcsec²]");
+        }
+        if let Some(v) = wx.and_then(|w| w.sky_temp) {
+            header.push_float("SKYTEMP", v, "Sky temperature [°C]");
+        }
+        if let Some(v) = wx.and_then(|w| w.star_fwhm) {
+            header.push_float("STARFWHM", v, "Star FWHM [arcsec]");
+        }
+        if let Some(v) = wx.and_then(|w| w.ambient_temp) {
+            header.push_float("AMBTEMP", v, "Ambient temperature [°C]");
+        }
+        if let Some(v) = wx.and_then(|w| w.wind_direction) {
+            header.push_float("WINDDIR", v, "Wind direction [deg, 0=N]");
+        }
+        if let Some(v) = wx.and_then(|w| w.wind_gust) {
+            header.push_float("WINDGUST", v, "Wind gust speed [kph]");
+        }
+        if let Some(v) = wx.and_then(|w| w.wind_speed) {
+            header.push_float("WINDSPD", v, "Wind speed [kph]");
+        }
 
         // ── 12. WCS (plate solver) ────────────────────────────────────────────
         if let Some(w) = wcs {
-            if let Some(ref v) = w.ctype1  { header.push_str("CTYPE1", v, "Coordinate type axis 1"); }
-            if let Some(ref v) = w.ctype2  { header.push_str("CTYPE2", v, "Coordinate type axis 2"); }
-            if let Some(v) = w.crpix1      { header.push_float("CRPIX1", v, "Reference pixel X"); }
-            if let Some(v) = w.crpix2      { header.push_float("CRPIX2", v, "Reference pixel Y"); }
-            if let Some(v) = w.crval1      { header.push_float("CRVAL1", v, "Reference RA [deg]"); }
-            if let Some(v) = w.crval2      { header.push_float("CRVAL2", v, "Reference Dec [deg]"); }
+            if let Some(ref v) = w.ctype1 {
+                header.push_str("CTYPE1", v, "Coordinate type axis 1");
+            }
+            if let Some(ref v) = w.ctype2 {
+                header.push_str("CTYPE2", v, "Coordinate type axis 2");
+            }
+            if let Some(v) = w.crpix1 {
+                header.push_float("CRPIX1", v, "Reference pixel X");
+            }
+            if let Some(v) = w.crpix2 {
+                header.push_float("CRPIX2", v, "Reference pixel Y");
+            }
+            if let Some(v) = w.crval1 {
+                header.push_float("CRVAL1", v, "Reference RA [deg]");
+            }
+            if let Some(v) = w.crval2 {
+                header.push_float("CRVAL2", v, "Reference Dec [deg]");
+            }
             // CDn_m matrix (modern)
-            if let Some(v) = w.cd1_1 { header.push_float("CD1_1", v, "WCS matrix [1,1]"); }
-            if let Some(v) = w.cd1_2 { header.push_float("CD1_2", v, "WCS matrix [1,2]"); }
-            if let Some(v) = w.cd2_1 { header.push_float("CD2_1", v, "WCS matrix [2,1]"); }
-            if let Some(v) = w.cd2_2 { header.push_float("CD2_2", v, "WCS matrix [2,2]"); }
+            if let Some(v) = w.cd1_1 {
+                header.push_float("CD1_1", v, "WCS matrix [1,1]");
+            }
+            if let Some(v) = w.cd1_2 {
+                header.push_float("CD1_2", v, "WCS matrix [1,2]");
+            }
+            if let Some(v) = w.cd2_1 {
+                header.push_float("CD2_1", v, "WCS matrix [2,1]");
+            }
+            if let Some(v) = w.cd2_2 {
+                header.push_float("CD2_2", v, "WCS matrix [2,2]");
+            }
             // CDELT/CROTA2 (legacy, written for compatibility)
-            if let Some(v) = w.cdelt1  { header.push_float("CDELT1", v, "Pixel scale RA [deg/px]"); }
-            if let Some(v) = w.cdelt2  { header.push_float("CDELT2", v, "Pixel scale Dec [deg/px]"); }
-            if let Some(v) = w.crota2  { header.push_float("CROTA2", v, "Image rotation [deg]"); }
+            if let Some(v) = w.cdelt1 {
+                header.push_float("CDELT1", v, "Pixel scale RA [deg/px]");
+            }
+            if let Some(v) = w.cdelt2 {
+                header.push_float("CDELT2", v, "Pixel scale Dec [deg/px]");
+            }
+            if let Some(v) = w.crota2 {
+                header.push_float("CROTA2", v, "Image rotation [deg]");
+            }
         }
 
         // ── HISTORY ───────────────────────────────────────────────────────────

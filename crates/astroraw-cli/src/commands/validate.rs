@@ -1,5 +1,5 @@
-use astroraw_core::{load_session_file, session::validator::validate_session};
 use crate::args::ValidateArgs;
+use astroraw_core::{load_session_file, session::validator::validate_session};
 
 pub fn run(args: ValidateArgs) -> i32 {
     match load_session_file(&args.input) {
@@ -18,7 +18,11 @@ pub fn run(args: ValidateArgs) -> i32 {
                 eprintln!("  [ERROR] {}", err);
             }
 
-            if report.is_valid() { 0 } else { 1 }
+            if report.is_valid() {
+                0
+            } else {
+                1
+            }
         }
         Err(e) => {
             eprintln!("  {}", e);

@@ -324,7 +324,7 @@ cargo run --bin astroraw-o-matic -- --help
 
 ### Voraussetzungen
 
-- Rust 1.75+ (Installation via [rustup](https://rustup.rs))
+- Rust 1.87+ (Installation via [rustup](https://rustup.rs))
 - Keine C-Abhängigkeiten für den aktuellen Build erforderlich
 
 ---

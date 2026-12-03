@@ -28,6 +28,8 @@ pub struct Cli {
 }
 
 #[derive(Subcommand, Debug)]
+// Parsed once at startup, so the variant size difference does not matter.
+#[allow(clippy::large_enum_variant)]
 pub enum Commands {
     /// Convert RAW file(s) to FITS
     Convert(ConvertArgs),

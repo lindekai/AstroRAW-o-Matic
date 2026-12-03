@@ -1,13 +1,11 @@
-use std::path::PathBuf;
-use std::fs;
-use walkdir::WalkDir;
 use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::PathBuf;
+use walkdir::WalkDir;
 
 use astroraw_core::{
-    convert_batch, load_session_file,
-    raw::reader::RawReader,
-    session::validator::validate_session as core_validate,
-    ConvertRequest as CoreConvertRequest,
+    convert_batch, load_session_file, raw::reader::RawReader,
+    session::validator::validate_session as core_validate, ConvertRequest as CoreConvertRequest,
 };
 use astroraw_models::SessionMetadata;
 
@@ -40,7 +38,9 @@ pub fn inspect_file(path: String) -> InspectResult {
             camera_model: meta.camera_model,
             exposure_time: meta.exposure_time,
             iso_speed: meta.iso_speed,
-            date_obs: meta.date_obs.map(|d| d.format("%Y-%m-%dT%H:%M:%S").to_string()),
+            date_obs: meta
+                .date_obs
+                .map(|d| d.format("%Y-%m-%dT%H:%M:%S").to_string()),
             width: meta.width,
             height: meta.height,
             bit_depth: meta.bit_depth,
@@ -51,9 +51,17 @@ pub fn inspect_file(path: String) -> InspectResult {
         Err(e) => InspectResult {
             success: false,
             error: Some(e.to_string()),
-            camera_make: None, camera_model: None, exposure_time: None,
-            iso_speed: None, date_obs: None, width: None, height: None,
-            bit_depth: None, bayer_pattern: None, focal_length: None, aperture: None,
+            camera_make: None,
+            camera_model: None,
+            exposure_time: None,
+            iso_speed: None,
+            date_obs: None,
+            width: None,
+            height: None,
+            bit_depth: None,
+            bayer_pattern: None,
+            focal_length: None,
+            aperture: None,
         },
     }
 }
@@ -89,7 +97,10 @@ pub struct FileResult {
 #[tauri::command]
 pub fn convert_files(request: GuiConvertRequest) -> ConvertSummary {
     let mut session = request.session;
-    session.output.as_mut().map(|o| o.overwrite = request.overwrite);
+    session
+        .output
+        .as_mut()
+        .map(|o| o.overwrite = request.overwrite);
 
     let core_req = CoreConvertRequest {
         inputs: request.input_paths.iter().map(PathBuf::from).collect(),
@@ -107,13 +118,17 @@ pub fn convert_files(request: GuiConvertRequest) -> ConvertSummary {
         total: summary.total,
         succeeded: summary.succeeded,
         failed: summary.failed,
-        results: summary.results.into_iter().map(|r| FileResult {
-            input: r.input.display().to_string(),
-            output: r.output.display().to_string(),
-            success: r.success,
-            warnings: r.warnings,
-            error: r.error,
-        }).collect(),
+        results: summary
+            .results
+            .into_iter()
+            .map(|r| FileResult {
+                input: r.input.display().to_string(),
+                output: r.output.display().to_string(),
+                success: r.success,
+                warnings: r.warnings,
+                error: r.error,
+            })
+            .collect(),
     }
 }
 
@@ -143,14 +158,12 @@ pub fn scan_folder(path: String) -> Vec<String> {
 
 #[tauri::command]
 pub fn load_session_json(path: String) -> Result<SessionMetadata, String> {
-    load_session_file(&PathBuf::from(&path))
-        .map_err(|e| e.to_string())
+    load_session_file(&PathBuf::from(&path)).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 pub fn save_session_json(path: String, session: SessionMetadata) -> Result<(), String> {
-    let json = serde_json::to_string_pretty(&session)
-        .map_err(|e| e.to_string())?;
+    let json = serde_json::to_string_pretty(&session).map_err(|e| e.to_string())?;
     fs::write(&path, json).map_err(|e| e.to_string())
 }
 

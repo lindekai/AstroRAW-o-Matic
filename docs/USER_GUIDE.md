@@ -38,7 +38,7 @@ AstroRAW-o-Matic converts DSLR RAW files (Canon CR2) into FITS files for astroph
 
 ### Prerequisites
 
-- Rust 1.75+ → [rustup.rs](https://rustup.rs)
+- Rust 1.87+ → [rustup.rs](https://rustup.rs)
 
 ### Build
 

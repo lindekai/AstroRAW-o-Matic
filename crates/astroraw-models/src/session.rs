@@ -2,8 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 use crate::{
-    EquipmentMetadata, LocationMetadata, FrameType,
-    TargetMetadata, WeatherMetadata, WcsMetadata,
+    EquipmentMetadata, FrameType, LocationMetadata, TargetMetadata, WcsMetadata, WeatherMetadata,
 };
 
 /// Top-level session metadata — the "contract" between CLI, engine, GUI and N.I.N.A. plugin.
@@ -78,9 +77,15 @@ impl Default for OutputOptions {
     }
 }
 
-fn default_raw_mode() -> String    { "raw_bayer".to_string() }
-fn default_header_mode() -> String { "astro".to_string() }
-fn default_true() -> bool          { true }
+fn default_raw_mode() -> String {
+    "raw_bayer".to_string()
+}
+fn default_header_mode() -> String {
+    "astro".to_string()
+}
+fn default_true() -> bool {
+    true
+}
 
 /// Per-file overrides — highest priority in metadata chain.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

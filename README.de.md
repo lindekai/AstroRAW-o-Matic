@@ -1,355 +1,258 @@
-# AstroRAW-o-Matic
+<p align="center"><a href="README.md">🇬🇧 English</a> · <b>🇩🇪 Deutsch</b></p>
 
-**Mostly harmless RAW conversion.**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.svg">
+    <img alt="AstroRAW-o-Matic – Canon-CR2-Bayer-Daten als FITS mit 62 N.I.N.A.-kompatiblen Header-Keywords" src="docs/images/hero-light.svg" width="100%">
+  </picture>
+</p>
 
-> **Beta // CLI und GUI sind produktionsbereit für Canon CR2. Weitere Kameraformate sind in Entwicklung.**
-> Feedback und Beiträge sind willkommen.
+<p align="center">
+  <a href="https://github.com/lindekai/AstroRAW-o-Matic/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/lindekai/AstroRAW-o-Matic/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <a href="https://github.com/lindekai/AstroRAW-o-Matic/releases"><img alt="Release" src="https://img.shields.io/github/v/release/lindekai/AstroRAW-o-Matic?include_prereleases&style=flat-square&color=FFB547"></a>
+  <img alt="Rust 1.87+" src="https://img.shields.io/badge/Rust-1.87%2B-B7410E?style=flat-square&logo=rust&logoColor=white">
+  <img alt="Tauri 2 + Svelte 5" src="https://img.shields.io/badge/GUI-Tauri%202%20%2B%20Svelte%205-24C8DB?style=flat-square&logo=tauri&logoColor=white">
+  <img alt="Plattformen" src="https://img.shields.io/badge/Plattform-macOS%20%7C%20Windows%20%7C%20Linux-5B6672?style=flat-square">
+  <img alt="N.I.N.A.-kompatibler FITS-Header" src="https://img.shields.io/badge/FITS-N.I.N.A.--kompatibel-0B1020?style=flat-square">
+  <a href="https://discord.gg/mvgC6aXY"><img alt="Dark Matters Discord" src="https://img.shields.io/badge/Discord-Dark%20Matters-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
+  <a href="LICENSE"><img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-5B6672?style=flat-square"></a>
+</p>
 
-> *„Der Weltraum ist groß. Du wirst nicht glauben, wie unvorstellbar, unfassbar, schwindelerregend groß er ist. Und CR2-Dateien sind es auch."*
+<p align="center">
+  <a href="#-highlights"><b>Highlights</b></a> ·
+  <a href="#%EF%B8%8F-die-gui"><b>GUI</b></a> ·
+  <a href="#-vorher--nachher-in-siril"><b>Siril</b></a> ·
+  <a href="#-installation"><b>Installation</b></a> ·
+  <a href="#%EF%B8%8F-cli"><b>CLI</b></a> ·
+  <a href="docs/USER_GUIDE.de.md"><b>Handbuch</b></a> ·
+  <a href="#%EF%B8%8F-roadmap"><b>Roadmap</b></a> ·
+  <a href="CONTRIBUTING.md"><b>Mitmachen</b></a>
+</p>
 
-AstroRAW-o-Matic ist ein reproduzierbares, workflow-orientiertes RAW-zu-FITS-Konvertierungstool für Astrofotografen. Es ist der saubere erste Schritt vor dem Stacking und der Bildbearbeitung // kein Konkurrent zu PixInsight, Siril oder DeepSkyStacker, sondern das Tool, das du *davor* einsetzt.
+<p align="center">
+  <b>Deine DSLR-RAWs als saubere, reproduzierbare FITS – bevor das Stacking überhaupt anfängt.</b><br>
+  AstroRAW-o-Matic schreibt die unveränderten Bayer-Daten deiner Canon-CR2-Dateien in FITS,<br>
+  mit einem vollständigen Astro-Header, den <a href="https://siril.org">Siril</a>, PixInsight und <a href="https://nighttime-imaging.eu/">N.I.N.A.</a>-Tools sofort verstehen.
+</p>
 
-Es nimmt deine DSLR-RAW-Dateien und verwandelt sie in sauber geheaderte, reproduzierbare FITS-Dateien, die direkt von deiner Stacking-Software verarbeitet werden können.
-
----
-
-## Community
-
-**Dark Matters // Astro Community**
-Fragen, Feedback und Diskussionen rund um AstroRAW-o-Matic findest du auf dem Dark Matters Discord:
-
-> 🔗 [discord.gg/mvgC6aXY](https://discord.gg/mvgC6aXY)
-
----
-
-## Warum AstroRAW-o-Matic?
-
-Bestehende RAW-zu-FITS-Tools sind technisch veraltet, schlecht dokumentiert und ohne Workflow-Bewusstsein entwickelt. AstroRAW-o-Matic ist modern, CLI-first und session-orientiert aufgebaut:
-
-- **Reproduzierbar**: Die Session-JSON speichert deine Equipment- und Beobachtungsdaten // führe dieselbe Konvertierung Monate später erneut aus und erhalte dasselbe Ergebnis.
-- **Workflow-orientiert**: Entwickelt als der Schritt *vor* dem Stacking, nicht als Ersatz dafür.
-- **CLI-first**: Von Anfang an in Skripten, Pipelines und Automatisierungen einsetzbar.
-- **GitHub-first**: Professionelle Struktur, Open Source, MIT-Lizenz.
-- **Engine / UI getrennt**: Dieselbe Engine wird später eine GUI antreiben // kein Spaghetti-Code.
-
----
-
-## Features
-
-- Canon CR2 RAW-Dateien in FITS konvertieren (echte 14-bit Bayer-Pixel)
-- RAW-Bayer-Mosaik ohne Debayering erhalten (astrofreundlich)
-- EXIF-Metadaten automatisch extrahieren (Kamera, Belichtung, ISO, Datum, Brennweite)
-- Session-Metadaten aus JSON anwenden (Objekt, Teleskop, Filter, Standort, Beobachter …)
-- 62 N.I.N.A.-kompatible FITS-Header-Keywords
-- Korrektes Bayer-Pattern für Canon 600D: GBRG (photometrisch verifiziert, < 3% Abweichung)
-- Frame-Typ-Klassifizierung: Light, Dark, Flat, Bias
-- Batch-Verzeichniskonvertierung mit optionaler Rekursion
-- Dry-Run-Modus
-- Datei-spezifische Metadaten-Overrides
-- Tauri + Svelte GUI mit Drag & Drop (Dateien und Ordner)
-- N.I.N.A. Bridge Plugin Scaffold (C#)
+> *„Der Weltraum ist groß. Wirklich groß. Du wirst einfach nicht glauben, wie gewaltig, ungeheuer, umwerfend groß er ist. Und CR2-Dateien, wie sich herausstellt, auch."*
 
 ---
 
-## Unterstützte Formate
+## ✨ Highlights
 
-| Format | Lesen | Hinweis |
-|--------|-------|---------|
-| Canon CR2 | ✅ | Canon 600D/60Da und ähnliche DSLRs |
-| Canon CR3 | 🔜 | Geplant |
-| Nikon NEF | 🔜 | Geplant |
-| Sony ARW | 🔜 | Geplant |
+| | |
+|---|---|
+| 🧩 **Echtes RAW, kein Debayering** | Das 14-Bit-Bayer-Mosaik landet 1:1 im FITS (BITPIX 16). Debayert wird dort, wo es hingehört: in deiner Stacking-Software. |
+| 🎯 **Korrektes Bayer-Pattern** | Das Pattern wird für den *beschnittenen* Sensorbereich berechnet – eine Canon 600D liefert `GBRG`, nicht `RGGB`. Die photometrische Farbkalibrierung in Siril stimmt mit dem direkten CR2-Import überein (< 3 % Abweichung). |
+| 🏷️ **62 N.I.N.A.-kompatible Keywords** | `BAYERPAT`, `PEDESTAL`, `EXPTIME`, `ISOSPEED`, `FOCRATIO`, Standort, Teleskop, Filter … genau das, was die Bearbeitungstools erwarten. |
+| 🔁 **Reproduzierbar** | Ein Session-JSON beschreibt Ausrüstung und Nacht. Dieselbe Konvertierung Monate später – und dieselben FITS kommen heraus. |
+| 🖥️ **GUI und CLI** | Drag & Drop in der Tauri-GUI oder skriptbar auf der Kommandozeile. Beide nutzen dieselbe Engine. |
+| 🧪 **Dry-Run & Overrides** | Sehen, was passieren würde, bevor etwas geschrieben wird. Einzelne Dateien im Session-JSON als Dark/Flat/Bias markieren. |
+| 🦀 **Reines Rust** | Keine C-Abhängigkeiten, ein Binary pro Plattform. macOS (Apple Silicon & Intel), Windows, Linux. |
 
-Ausgabe: FITS 16-bit (BITPIX=16), RAW-Bayer-Mosaik.
+## 🖥️ Die GUI
 
----
+<p align="center">
+  <img src="docs/images/gui-main.png" alt="AstroRAW-o-Matic-GUI: links das Session-Formular (Session, Kamera, Teleskop, Standort, Ausgabe), rechts die RAW-Dateiliste und der Konvertieren-Button" width="85%">
+  <br><sub>Links das Session-Formular, rechts die RAW-Dateien – v0.4.0 unter macOS</sub>
+</p>
 
-## Installation
+- 📂 **Drag & Drop** von Dateien und ganzen Ordnern direkt aus Finder / Explorer – CR2s werden rekursiv gefunden
+- 📝 **Session-Formular** mit Datum/Uhrzeit aus EXIF vorbelegt, Filterliste (UV/IR, DNB, Hα, OIII, SII, LRGB)
+- 💾 **Session-JSON laden / speichern** über die Toolbar – dieselbe Datei, die auch die CLI liest
+- ▶️ **Nach FITS konvertieren** mit Ergebnis pro Datei (✓ / ✗)
 
-### Aus dem Quellcode (erfordert Rust-Toolchain)
+## 🔬 Vorher / Nachher in Siril
 
-```bash
-git clone https://github.com/lindekai/AstroRAW-o-Matic.git
-cd AstroRAW-o-Matic
-cargo build --release
-```
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/siril-before.png" alt="Siril: RAW-Frame ohne korrektes Bayer-Pattern geöffnet – falsche Farben"></td>
+    <td align="center" width="50%"><img src="docs/images/siril-after.png" alt="Siril: FITS aus AstroRAW-o-Matic, mit korrektem GBRG-Pattern debayert"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Vorher</b> – falsches Bayer-Pattern, Schwarzwert nicht abgezogen</sub></td>
+    <td align="center"><sub><b>Nachher</b> – <code>BAYERPAT = 'GBRG'</code> und <code>PEDESTAL</code> aus dem Header, Siril debayert korrekt</sub></td>
+  </tr>
+</table>
 
-Die fertige Binärdatei liegt unter `target/release/astroraw-o-matic`.
+Siril liest `BAYERPAT` und `PEDESTAL` direkt aus dem Header – keine manuelle Pattern-Auswahl, kein Farbstich nach dem Debayering.
 
-Zum PATH hinzufügen oder Alias anlegen:
+## 🚀 Installation
 
-```bash
-alias arom='astroraw-o-matic'
-```
+### Download
 
-### macOS (Homebrew)
+Fertige Installer und CLI-Binaries zu jedem [Release](https://github.com/lindekai/AstroRAW-o-Matic/releases):
+
+| Plattform | GUI | CLI |
+|---|---|---|
+| macOS Apple Silicon | `.dmg` (aarch64) | `astroraw-o-matic_*_macOS_arm64.tar.gz` |
+| macOS Intel | `.dmg` (x64) | `astroraw-o-matic_*_macOS_x86_64.tar.gz` |
+| Windows 10/11 | `.msi` / `-setup.exe` | `astroraw-o-matic_*_Windows_x86_64.zip` |
+| Linux x86_64 | `.AppImage` / `.deb` / `.rpm` | `astroraw-o-matic_*_Linux_x86_64.tar.gz` |
+
+> [!NOTE]
+> Die macOS-Builds sind noch nicht notarisiert. Beim ersten Start: Rechtsklick auf die App → **Öffnen**.
+
+### macOS (Homebrew, CLI)
 
 ```bash
 brew tap lindekai/astroraw-o-matic https://github.com/lindekai/AstroRAW-o-Matic
 brew install astroraw-o-matic
 ```
 
-### macOS / Windows / Linux — Binary-Releases
-
-Vorgefertigte Binaries für macOS (arm64 + x86_64), Linux (x86_64) und Windows (x86_64)
-sind jedem [GitHub Release](https://github.com/lindekai/AstroRAW-o-Matic/releases) beigefügt.
-
----
-
-## Schnellstart
-
-### RAW-Datei inspizieren
+### Aus dem Quellcode
 
 ```bash
-astroraw-o-matic inspect bild.CR2
+git clone https://github.com/lindekai/AstroRAW-o-Matic.git
+cd AstroRAW-o-Matic
+cargo build --release            # CLI → target/release/astroraw-o-matic
+
+cd crates/astroraw-gui           # GUI (Node 20+)
+npm install --prefix frontend
+cargo tauri dev
 ```
 
-### Einzeldatei konvertieren
+Voraussetzung: Rust 1.87+ ([rustup](https://rustup.rs)). Keine C-Abhängigkeiten.
+
+## ⌨️ CLI
 
 ```bash
-astroraw-o-matic convert bild.CR2 --output ./FITS --object "M31" --type light
-```
-
-### Verzeichnis mit Session-Metadaten konvertieren
-
-```bash
-astroraw-o-matic convert ./RAW --output ./FITS --metadata session.json
-```
-
-### Session-JSON validieren
-
-```bash
-astroraw-o-matic validate session.json
-```
-
-### Dry-Run (zeigt was passieren würde, ohne Dateien zu schreiben)
-
-```bash
+astroraw-o-matic inspect IMG_0042.CR2                                  # EXIF- & RAW-Infos anzeigen
+astroraw-o-matic convert ./RAW --output ./FITS --metadata session.json # eine ganze Nacht konvertieren
+astroraw-o-matic convert IMG_0042.CR2 --output ./FITS --object M31 --type light
 astroraw-o-matic convert ./RAW --output ./FITS --metadata session.json --dry-run
+astroraw-o-matic validate session.json                                 # Session-JSON prüfen
 ```
 
----
+Tipp: `alias arom='astroraw-o-matic'`. Alle Optionen: `astroraw-o-matic convert --help` und das [Handbuch](docs/USER_GUIDE.de.md).
 
-## Session-JSON
-
-Die Session-JSON ist der Vertrag zwischen dir, der CLI und den FITS-Headern. Sie erfasst alles, was das RAW-EXIF nicht kennt.
+<details>
+<summary><b>Session-JSON</b> – der Vertrag zwischen dir, der CLI und dem FITS-Header</summary>
 
 ```json
 {
   "schema_version": "1.0",
-  "object": "M31 Andromedagalaxie",
-  "observer": "Kai Linde",
-  "notes": "Erste Beobachtungsnacht mit neuem Teleskop",
-  "session_date": "2026-05-15",
+  "object": "M31 Andromeda Galaxy",
+  "observer": "K. Linde",
+  "session_date": "2024-09-15",
   "frame_type": "light",
   "equipment": {
     "telescope": "Skywatcher 80ED",
     "focal_length": 600,
     "aperture": 7.5,
     "filter": "L",
-    "camera": {
-      "make": "Canon",
-      "model": "EOS 600Da",
-      "pixel_size_x": 4.3,
-      "pixel_size_y": 4.3
-    }
+    "camera": { "make": "Canon", "model": "EOS 600Da", "pixel_size_x": 4.3, "pixel_size_y": 4.3 }
   },
-  "location": {
-    "latitude": 52.5200,
-    "longitude": 13.4050,
-    "elevation": 34.0,
-    "site_name": "Gartensternwarte Berlin"
-  },
-  "output": {
-    "raw_mode": "raw_bayer",
-    "header_mode": "astro",
-    "overwrite": false,
-    "write_history": true
-  },
-  "file_overrides": {
-    "dark_001.CR2": {
-      "frame_type": "dark"
-    }
-  }
+  "location": { "latitude": 52.52, "longitude": 13.405, "elevation": 34.0, "site_name": "Backyard Observatory, Berlin" },
+  "output": { "raw_mode": "raw_bayer", "header_mode": "astro", "overwrite": false, "write_history": true },
+  "file_overrides": { "IMG_0001.CR2": { "frame_type": "dark" } }
 }
 ```
 
-### Metadaten-Priorität (höchste zuerst)
+**Priorität** (höchste zuerst): Datei-Override → Session-JSON → EXIF aus dem RAW → eingebaute Defaults.
+Weitere Beispiele in [`examples/`](examples/).
 
-1. Datei-spezifischer Override (`file_overrides` in der Session-JSON)
-2. Session-weite JSON-Werte
-3. EXIF-Daten aus der RAW-Datei
-4. Interne Standardwerte
+</details>
+
+<details>
+<summary><b>FITS-Header</b> – die wichtigsten Keywords</summary>
+
+| Keyword | Quelle | Bedeutung |
+|---|---|---|
+| `BAYERPAT` / `CFATYPE` | berechnet | Bayer-Pattern nach Sensor-Crop |
+| `PEDESTAL` / `BLACKLVL` | RAW | Schwarzwert, Siril zieht ihn vor dem Debayering ab |
+| `WHITELEV` / `BITDEPTH` | RAW | Sättigung und ADC-Bittiefe |
+| `EXPTIME` / `ISOSPEED` / `DATE-OBS` | EXIF | Belichtung, ISO, Aufnahmezeit |
+| `INSTRUME` / `XPIXSZ` / `YPIXSZ` | EXIF / JSON | Kamera und Pixelgröße |
+| `TELESCOP` / `FOCALLEN` / `FOCRATIO` / `APTDIA` | EXIF / JSON | Optik |
+| `OBJECT` / `IMAGETYP` / `FILTER` | JSON / CLI | Ziel, Frame-Typ, Filter |
+| `SITELAT` / `SITELONG` / `SITEELEV` / `OBSERVER` | JSON | Standort und Beobachter |
+| `SWCREATE` / `HISTORY` | automatisch | Herkunft |
+
+Weitere Keywords und ihre Quellen: [Handbuch](docs/USER_GUIDE.de.md).
+
+</details>
+
+## 🧩 So funktioniert's
+
+```mermaid
+flowchart LR
+    RAW["📷 CR2<br/>14-Bit-Bayer"] --> CORE
+    JSON["📝 session.json"] --> CORE
+    subgraph CORE["astroraw-core"]
+      direction TB
+      R["rawler: dekodieren + croppen"] --> M["Metadaten-Resolver<br/>Override → JSON → EXIF"]
+      M --> F["FITS-Writer<br/>62 Keywords"]
+    end
+    CLI["⌨️ CLI"] -.-> CORE
+    GUI["🖥️ Tauri-GUI"] -.-> CORE
+    CORE --> FITS["🔭 FITS 16 Bit"] --> S["Siril · PixInsight · DSS"]
+```
+
+```
+crates/
+├── astroraw-models/   gemeinsame Datenmodelle (Session-JSON, FITS-Header, Frame-Typen)
+├── astroraw-core/     Engine: RAW lesen, Metadaten auflösen, FITS schreiben
+├── astroraw-cli/      CLI – dünne Schicht über dem Core
+└── astroraw-gui/      Tauri 2 + Svelte 5 – derselbe Core, anderes Frontend
+integrations/
+└── nina-plugin/       N.I.N.A.-Bridge-Plugin-Scaffold (C#)
+```
+
+### 🔭 N.I.N.A.-Integration
+
+Ein **Bridge-Plugin** für [N.I.N.A.](https://nighttime-imaging.eu/) ist in Arbeit: Es sammelt die Session-Metadaten
+aus N.I.N.A., schreibt ein `session.json` und ruft für jedes neue Frame die CLI auf. Das Plugin enthält **keine
+Konvertierungslogik** – die bleibt im Rust-Core. Details in [`integrations/nina-plugin/`](integrations/nina-plugin/).
+
+## 📷 Unterstützte Formate
+
+| Format | Status | Hinweis |
+|---|---|---|
+| Canon CR2 | ✅ | Canon 600D/60Da und ähnliche DSLRs |
+| Canon CR3 | 🔜 | geplant |
+| Nikon NEF | 🔜 | geplant |
+| Sony ARW | 🔜 | geplant |
+
+Ausgabe: FITS 16 Bit (BITPIX 16), RAW-Bayer-Mosaik.
+
+## 🗺️ Roadmap
+
+| # | Feature | Status |
+|---|---|---|
+| 1 | CR2 → FITS mit echten 14-Bit-Bayer-Daten | ✅ |
+| 2 | Korrektes Bayer-Pattern nach Crop, photometrisch verifiziert | ✅ |
+| 3 | 62 N.I.N.A.-kompatible FITS-Keywords | ✅ |
+| 4 | CLI: `convert`, `inspect`, `validate`, Dry-Run, Overrides | ✅ |
+| 5 | Tauri-GUI mit Drag & Drop für Dateien und Ordner | ✅ |
+| 6 | Cross-Platform-Releases (GUI + CLI) und Homebrew | ✅ |
+| 7 | N.I.N.A.-Bridge-Plugin (vollständige `IPlugin`-Implementierung) | 🚧 |
+| 8 | Canon CR3, Nikon NEF, Sony ARW | 🔜 |
+| 9 | Shell-Completions (bash, zsh, fish) | 🔜 |
+
+Versionshistorie: [CHANGELOG.md](CHANGELOG.md).
+
+## 🤔 Warum „AstroRAW-o-Matic"?
+
+Weil jedes gute Werkzeug einen Namen braucht, der nach einem Küchengerät aus den 1950ern klingt. Und weil
+*Per Anhalter durch die Galaxis* den Job schon zusammengefasst hat: **weitgehend harmlos**. Es nimmt deine RAWs,
+macht genau eine Sache damit – aber richtig – und übergibt sie an die großen Werkzeuge.
+Keine Konkurrenz zu PixInsight, Siril oder DeepSkyStacker, sondern der Schritt *davor*.
+
+> *„Die Antwort ist 42. Die Frage ist, welches FITS-Keyword man dafür nimmt. Wir empfehlen OBJECT."*
+
+## 🙏 Credits
+
+- **Autor:** Kai Linde – [github.com/lindekai](https://github.com/lindekai)
+- **Community:** [Dark Matters Discord](https://discord.gg/mvgC6aXY) – Fragen, Feedback, First-Light-Fotos
+- **Bibliotheken:** [rawler](https://github.com/dnglab/dnglab) (RAW-Dekodierung), [kamadak-exif](https://github.com/kamadak/exif-rs), [clap](https://github.com/clap-rs/clap), [Tauri](https://tauri.app), [Svelte](https://svelte.dev) – siehe [Lizenzhinweise](docs/LICENSE_NOTES.md)
+
+## 📄 Lizenz
+
+[MIT](LICENSE) © 2026 Kai Linde.
 
 ---
 
-## CLI-Referenz
-
-### `convert`
-
-```
-astroraw-o-matic convert <EINGABE> --output <VERZEICHNIS> [OPTIONEN]
-
-Optionen:
-  --output <DIR>        Ausgabeverzeichnis für FITS-Dateien (erforderlich)
-  --metadata <FILE>     Session-JSON-Datei
-  --recursive           Unterverzeichnisse einschließen
-  --type <TYPE>         Frame-Typ: light, dark, flat, bias
-  --object <NAME>       Zielobjektname
-  --telescope <NAME>    Teleskop oder Objektiv
-  --filter <NAME>       Filter (z. B. L, Ha, OIII)
-  --observer <NAME>     Name des Beobachters
-  --header-mode <MODE>  minimal oder astro (Standard: astro)
-  --overwrite           Vorhandene FITS-Dateien überschreiben
-  --dry-run             Zeigt was passieren würde, schreibt nichts
-  --log-file <FILE>     Log in Datei schreiben
-  --verbose             Ausführliche Debug-Ausgabe
-```
-
-### `inspect`
-
-```
-astroraw-o-matic inspect <DATEI> [--json]
-```
-
-Gibt die aus einer RAW-Datei extrahierten Metadaten aus. Mit `--json` maschinenlesbar.
-
-### `validate`
-
-```
-astroraw-o-matic validate <session.json>
-```
-
-Validiert eine Session-JSON-Datei und gibt Warnungen aus.
-
----
-
-## FITS-Header
-
-### Pflichtfelder (immer geschrieben)
-
-| Keyword  | Beschreibung |
-|----------|-------------|
-| SIMPLE   | FITS-Standard-Konformität |
-| BITPIX   | Bits pro Pixel (16) |
-| NAXIS    | Anzahl der Dimensionen |
-| NAXIS1   | Bildbreite |
-| NAXIS2   | Bildhöhe |
-| EXTEND   | Erweiterungen erlaubt |
-
-### Astro-Modus (Standard)
-
-| Keyword  | Quelle | Beschreibung |
-|----------|--------|-------------|
-| INSTRUME | RAW EXIF / JSON | Kameramodell |
-| EXPTIME  | RAW EXIF | Belichtungszeit [s] |
-| ISOSPEED | RAW EXIF | ISO-Einstellung |
-| DATE-OBS | RAW EXIF | Datum/Uhrzeit der Aufnahme |
-| BAYERPAT | rawler / JSON | Bayer-CFA-Muster |
-| CFATYPE  | rawler / JSON | CFA-Typ |
-| COLORTYP | Fix | RAW (nicht debayert) |
-| XPIXSZ   | JSON | Pixelbreite [µm] |
-| YPIXSZ   | JSON | Pixelhöhe [µm] |
-| BITDEPTH | Berechnet | Sensor-ADC-Bittiefe |
-| IMAGETYP | JSON / CLI | Frame-Typ (LIGHT/DARK/FLAT/BIAS) |
-| OBJECT   | JSON / CLI | Zielobjektname |
-| TELESCOP | JSON | Teleskop / Objektiv |
-| FOCALLEN | RAW EXIF / JSON | Brennweite [mm] |
-| APERTURE | RAW EXIF / JSON | Blendenzahl |
-| FILTER   | JSON | Filtername |
-| OBSERVER | JSON | Name des Beobachters |
-| SITELAT  | JSON | Standortbreite [°] |
-| SITELONG | JSON | Standortlänge [°] |
-| SITEELEV | JSON | Standorthöhe [m] |
-| BLACKLVL | rawler | Schwarzpegel (ADU) |
-| WHITELEV | rawler | Sättigungspegel (ADU) |
-| SWCREATE | Fix | AstroRAW-o-Matic Version |
-| HISTORY  | Automatisch | Konvertierungs-Provenienz |
-
----
-
-## Architektur
-
-```
-AstroRAW-o-Matic
-├── crates/
-│   ├── astroraw-models/     # Gemeinsame Datenmodelle
-│   ├── astroraw-core/       # Engine: RAW lesen, Metadaten auflösen, FITS schreiben
-│   ├── astroraw-cli/        # CLI-Frontend (nutzt Core, keine UI-Abhängigkeiten)
-│   └── astroraw-gui/        # Tauri + Svelte GUI // gleiche Engine, anderes Frontend
-└── integrations/
-    └── nina-plugin/         # N.I.N.A. Bridge Plugin Scaffold (C#)
-```
-
----
-
-## Roadmap
-
-- [x] Canon CR2 EXIF-Metadaten-Extraktion
-- [x] rawler-Integration: echte 14-bit Bayer-Pixel
-- [x] FITS 16-bit-Writer mit 62 N.I.N.A.-kompatiblen Keywords
-- [x] Bayer-Pattern GBRG verifiziert (Canon 600D, < 3% Abweichung)
-- [x] Session-JSON-Metadatenmodell (v1.1)
-- [x] CLI: convert, inspect, validate
-- [x] Batch-Verzeichniskonvertierung mit Dry-Run
-- [x] Datei-spezifische Metadaten-Overrides
-- [x] Homebrew-Formel
-- [x] GitHub Actions Cross-Platform Release-Builds
-- [x] Tauri + Svelte GUI (macOS .app)
-- [x] GUI: Drag & Drop für Dateien und Ordner
-- [x] N.I.N.A. Bridge Plugin Scaffold (C#)
-- [ ] N.I.N.A. Plugin: vollständige IPlugin-Implementierung (Windows)
-- [ ] Canon CR3-Unterstützung
-- [ ] Nikon NEF-Unterstützung
-- [ ] Sony ARW-Unterstützung
-- [ ] Shell-Vervollständigungen (bash, zsh, fish)
-
----
-
-## Build
-
-```bash
-# Debug-Build
-cargo build
-
-# Release-Build
-cargo build --release
-
-# Tests ausführen
-cargo test
-
-# CLI direkt ausführen
-cargo run --bin astroraw-o-matic -- --help
-```
-
-### Voraussetzungen
-
-- Rust 1.87+ (Installation via [rustup](https://rustup.rs))
-- Keine C-Abhängigkeiten für den aktuellen Build erforderlich
-
----
-
-## Plattform-Unterstützung
-
-| Plattform | Status |
-|-----------|--------|
-| macOS (Apple Silicon) | ✅ |
-| macOS (Intel) | ✅ |
-| Linux (x86_64) | ✅ |
-| Windows 10/11 | ✅ |
-
----
-
-## Lizenz
-
-MIT // Copyright (c) 2026 Kai Linde // siehe [LICENSE](LICENSE).
-
----
-
-## Mitwirken
-
-Siehe [CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
-*„Die Antwort ist 42. Die Frage ist, welches FITS-Keyword man dafür verwendet. Wir empfehlen OBJECT."*
+<p align="center"><sub>N.I.N.A., Siril, PixInsight und DeepSkyStacker sind unabhängige Projekte. Dieses Projekt steht in keiner offiziellen Verbindung zu ihnen oder zu Canon.</sub></p>

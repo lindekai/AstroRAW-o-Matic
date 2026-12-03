@@ -114,3 +114,56 @@ fn missing_exptime_generates_warning() {
 
     assert!(resolved.warnings.iter().any(|w| w.contains("EXPTIME")));
 }
+
+fn focallen(resolved: &astroraw_core::metadata::resolver::ResolvedMetadata) -> Option<f64> {
+    resolved
+        .header
+        .records
+        .iter()
+        .find(|r| r.keyword == "FOCALLEN")
+        .and_then(|r| match r.value {
+            astroraw_models::FitsValue::Float(f) => Some(f),
+            _ => None,
+        })
+}
+
+#[test]
+fn warns_when_focal_length_only_comes_from_exif() {
+    // A DSLR on a telescope often reports a bogus lens focal length (e.g. 50 mm via T-ring).
+    let session = SessionMetadata::default();
+    let raw = RawMetadata {
+        focal_length: Some(50.0),
+        ..make_raw_meta()
+    };
+    let resolved = MetadataResolver::new(&session, raw, "test.CR2").resolve(None, None);
+
+    assert_eq!(focallen(&resolved), Some(50.0));
+    assert!(
+        resolved
+            .warnings
+            .iter()
+            .any(|w| w.contains("FOCALLEN") && w.contains("50")),
+        "expected FOCALLEN warning, got {:?}",
+        resolved.warnings
+    );
+}
+
+#[test]
+fn no_focal_length_warning_when_set_in_session() {
+    let session: SessionMetadata = serde_json::from_str(
+        r#"{ "schema_version": "1.0", "equipment": { "focal_length": 1000.0, "aperture": 200.0 } }"#,
+    )
+    .unwrap();
+    let raw = RawMetadata {
+        focal_length: Some(50.0),
+        ..make_raw_meta()
+    };
+    let resolved = MetadataResolver::new(&session, raw, "test.CR2").resolve(None, None);
+
+    assert_eq!(focallen(&resolved), Some(1000.0));
+    assert!(
+        !resolved.warnings.iter().any(|w| w.contains("FOCALLEN")),
+        "unexpected warning: {:?}",
+        resolved.warnings
+    );
+}

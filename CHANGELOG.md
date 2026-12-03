@@ -22,7 +22,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Homebrew Formula (`Formula/astroraw-o-matic.rb`) mit Auto-Update im Release-Workflow
 - GitHub Actions Release-Workflow für Cross-Platform-Builds (macOS arm64/x86_64, Linux, Windows)
 
+### Added (Warnungen)
+- Warnung, wenn `FOCALLEN` nur aus dem EXIF stammt (am Teleskop meist falsch, z. B. 50 mm über T-Ring)
+
 ### Fixed
+- CLI zeigt Warnungen jetzt auch bei erfolgreicher Konvertierung (vorher nur, wenn eine Datei fehlschlug)
 - BZERO=32768 entfernt — Canon 14-bit RAW (0..16383) passt in signed 16-bit ohne Offset
 - ROWORDER entfernt — verursachte Bild-Flip und Bayer-Pattern-Verschiebung in Siril
 - clearAll() in der GUI synchronisiert korrekt zurück zu `selectedFiles` im Parent

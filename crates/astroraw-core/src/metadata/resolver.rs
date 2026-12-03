@@ -246,7 +246,15 @@ impl<'a> MetadataResolver<'a> {
             header.push_str("TELESCOP", tel, "Telescope or lens");
         }
 
-        let focallen = eq.and_then(|e| e.focal_length).or(self.raw.focal_length);
+        let session_focallen = eq.and_then(|e| e.focal_length);
+        let focallen = session_focallen.or(self.raw.focal_length);
+        if let (None, Some(fl)) = (session_focallen, self.raw.focal_length) {
+            // On a telescope the camera often reports a bogus lens (e.g. 50 mm via T-ring).
+            warnings.push(format!(
+                "FOCALLEN = {fl} mm taken from EXIF. On a telescope this is usually wrong // \
+                 set the focal length in the session."
+            ));
+        }
         if let Some(fl) = focallen {
             header.push_float("FOCALLEN", fl, "Focal length [mm]");
         }

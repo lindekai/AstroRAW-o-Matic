@@ -1,6 +1,6 @@
 # AstroRAW-o-Matic // User Guide
 
-**Version 0.3.0** | [Deutsche Version](USER_GUIDE.de.md) | [Dark Matters Community](https://discord.gg/mvgC6aXY)
+**Version 0.4.1** | [Deutsche Version](USER_GUIDE.de.md) | [Dark Matters Community](https://discord.gg/mvgC6aXY)
 
 ---
 
@@ -36,11 +36,22 @@ AstroRAW-o-Matic converts DSLR RAW files (Canon CR2) into FITS files for astroph
 
 ## Installation
 
-### Prerequisites
+### Download (recommended)
 
-- Rust 1.87+ → [rustup.rs](https://rustup.rs)
+Ready-made installers (GUI) and CLI archives for macOS (Apple Silicon / Intel), Windows and Linux
+are attached to every [release](https://github.com/lindekai/AstroRAW-o-Matic/releases).
+The macOS builds are not notarised yet: on first launch, right-click the app → **Open**.
 
-### Build
+### macOS (Homebrew, CLI)
+
+```bash
+brew tap lindekai/astroraw-o-matic https://github.com/lindekai/AstroRAW-o-Matic
+brew install astroraw-o-matic
+```
+
+### From source
+
+Prerequisite: Rust 1.87+ → [rustup.rs](https://rustup.rs)
 
 ```bash
 git clone https://github.com/lindekai/AstroRAW-o-Matic.git
@@ -100,7 +111,7 @@ DSLR Frames (CR2)
 
 **Option 1 // Drag & Drop:** Drag CR2 files from Finder directly into the window.
 
-**Option 2 // File Dialog:** Click **+ Add Files**.
+**Option 2 // File Dialog:** Click **+ Dateien** (files) – or **📁 Ordner** (folder) to load a whole folder recursively.
 
 Session Date and Time are automatically pre-filled from the EXIF of the first loaded file.
 
@@ -143,7 +154,16 @@ Example: `session_{object}_{date}` → `session_Horsehead_Nebula_2026-05-17.json
 
 1. Choose output folder: **Output Folder**
 2. Click **Convert to FITS**
-3. Results shown below (Succeeded / Failed)
+3. Results shown below (✓ / ✗ per file)
+
+Notes appear as **⚠** below the file. The most important one:
+*"FOCALLEN = 50 mm taken from EXIF …"* – on a telescope the camera often reports a bogus lens
+(e.g. 50 mm via the T-ring). Enter the **Focal Length** in the form.
+
+### Appearance (light / dark)
+
+The button on the right of the toolbar cycles **🖥 Auto → ☀️ Hell (light) → 🌙 Dunkel (dark)**.
+*Auto* (default) follows the macOS / Windows system setting. The choice is remembered.
 
 ---
 
@@ -290,12 +310,18 @@ astroraw-o-matic convert ./RAW \
 | PEDESTAL | Black level [ADU] | rawler |
 | WHITELEV | Saturation level [ADU] | rawler |
 | CBLACK_R/G/B | WB coefficients | rawler |
-| SWCREATE | AstroRAW-o-Matic v0.3.0 | fixed |
+| SWCREATE | AstroRAW-o-Matic + version | fixed |
 | HISTORY | Conversion provenance | automatic |
 
 ---
 
 ## FAQ
+
+**Can I use umlauts and special characters?**
+Yes. FITS headers only allow ASCII, so values are converted when written: ä → ae, ö → oe, ü → ue, ß → ss, µ → u, ° → deg, α → a. Apostrophes (e.g. "Barnard's Loop") are escaped correctly.
+
+**Why does the header say FOCALLEN = 50?**
+The focal length came from EXIF because none was set in the session. On a telescope that value is usually wrong – AstroRAW-o-Matic warns about it. Enter focal length (and aperture) in the GUI or session JSON.
 
 **Why does the FITS look different from the CR2 in preview?**
 The FITS contains raw linear sensor data without white balance or black level correction. After debayering and photometric color calibration in Siril, results are essentially identical (< 3% deviation).

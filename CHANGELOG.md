@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Docs
+- HANDOVER.md auf Stand v0.4.1 inkl. Release-Prozess und Stolperfallen
+- Benutzerhandbuch DE/EN: Download/Homebrew, Ordner-Button, Hell/Dunkel, FOCALLEN-Warnung, Umlaute im Header
+- LICENSE_NOTES: `rawler` ist LGPL-2.1 (nicht MIT) – offener Punkt
+- `examples/session_skywatcher_200pds.json`, `tools/siril_render.ssf`, `tools/README.md`
+
 ---
 
 ## [0.4.1] // 2026-12-03

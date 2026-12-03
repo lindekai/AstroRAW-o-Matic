@@ -10,17 +10,68 @@ env:
 
 jobs:
 
+  # ── Draft-Release einmalig anlegen ──────────────────────────────────────────
+  # Alle Build-Jobs laden in genau diese Release hoch. Ohne diesen Schritt
+  # legen die parallel laufenden GUI-Jobs mehrere Draft-Releases an.
+
+  create-release:
+    name: Create draft release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "[" ver "]")) { found=1; next } }
+            found
+          ' CHANGELOG.md | sed '/^---$/d' > notes.md
+          {
+            echo "## AstroRAW-o-Matic ${GITHUB_REF_NAME}"
+            echo
+            echo "Mostly harmless RAW conversion."
+            echo
+            cat notes.md
+            echo
+            echo "### Downloads"
+            echo
+            echo "| Platform | GUI | CLI |"
+            echo "|----------|-----|-----|"
+            echo "| macOS Apple Silicon | \`AstroRAW-o-Matic_*_aarch64.dmg\` | \`astroraw-o-matic_*_macOS_arm64.tar.gz\` |"
+            echo "| macOS Intel | \`AstroRAW-o-Matic_*_x64.dmg\` | \`astroraw-o-matic_*_macOS_x86_64.tar.gz\` |"
+            echo "| Windows | \`AstroRAW-o-Matic_*_x64-setup.exe\` / \`.msi\` | \`astroraw-o-matic_*_Windows_x86_64.zip\` |"
+            echo "| Linux | \`.AppImage\` / \`.deb\` / \`.rpm\` | \`astroraw-o-matic_*_Linux_x86_64.tar.gz\` |"
+            echo
+            echo "**Community:** [Dark Matters Discord](https://discord.gg/mvgC6aXY)"
+          } > body.md
+
+      - name: Create draft release
+        id: release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AstroRAW-o-Matic ${{ github.ref_name }}
+          body_path: body.md
+          draft: true
+          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') }}
+
   # ── CLI: native builds on all platforms ─────────────────────────────────────
 
   cli:
     name: CLI // ${{ matrix.target }}
+    needs: create-release
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
+          # macos-13 (Intel) wurde von GitHub abgeschaltet → Cross-Build auf Apple Silicon
           - target: x86_64-apple-darwin
-            runner: macos-13
+            runner: macos-latest
             binary: astroraw-o-matic
             archive: astroraw-o-matic_${{ github.ref_name }}_macOS_x86_64.tar.gz
 
@@ -65,17 +116,20 @@ jobs:
           cd target/${{ matrix.target }}/release
           Compress-Archive -Path ${{ matrix.binary }} -DestinationPath ../../../${{ matrix.archive }}
 
-      - name: Upload CLI artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: cli-${{ matrix.target }}
-          path: ${{ matrix.archive }}
+      - name: Upload CLI to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.ref_name }}" "${{ matrix.archive }}" --clobber
 
   # ── GUI: Tauri builds (must run on native OS) ────────────────────────────────
 
   gui:
     name: GUI // ${{ matrix.platform }}
+    needs: create-release
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +139,7 @@ jobs:
             args: --target aarch64-apple-darwin
 
           - platform: macOS (x86_64)
-            runner: macos-13
+            runner: macos-latest
             args: --target x86_64-apple-darwin
 
           - platform: Windows
@@ -116,113 +170,63 @@ jobs:
           cache-dependency-path: crates/astroraw-gui/frontend/package-lock.json
 
       - name: Install frontend dependencies
-        run: npm install --prefix crates/astroraw-gui/frontend
+        run: npm ci --prefix crates/astroraw-gui/frontend
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: '. -> target'
+          key: gui-${{ matrix.platform }}
 
-      - name: Build Tauri GUI
+      - name: Build Tauri GUI and upload to release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: crates/astroraw-gui
           args: ${{ matrix.args }}
-          tagName: ${{ github.ref_name }}
-          releaseName: AstroRAW-o-Matic ${{ github.ref_name }}
-          releaseBody: |
-            See [CHANGELOG.md](https://github.com/lindekai/AstroRAW-o-Matic/blob/main/CHANGELOG.md) for details.
-
-            **Community:** [Dark Matters Discord](https://discord.gg/mvgC6aXY)
-          releaseDraft: true
-          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
-
-  # ── GitHub Release: attach CLI artifacts ────────────────────────────────────
-
-  release:
-    name: Attach CLI to Release
-    needs: [cli, gui]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Download all CLI artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: cli-*
-          merge-multiple: true
-          path: dist/
-
-      - name: Upload CLI binaries to release
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          files: dist/*
-          body: |
-            ## AstroRAW-o-Matic ${{ github.ref_name }}
-
-            Mostly harmless RAW conversion.
-
-            ### Downloads
-
-            | Platform | Binary |
-            |----------|--------|
-            | macOS Apple Silicon | `astroraw-o-matic_*_macOS_arm64.tar.gz` |
-            | macOS Intel | `astroraw-o-matic_*_macOS_x86_64.tar.gz` |
-            | Windows | `astroraw-o-matic_*_Windows_x86_64.zip` |
-            | Linux | `astroraw-o-matic_*_Linux_x86_64.tar.gz` |
-
-            GUI installers (.dmg, .msi, .AppImage) are attached by the GUI build jobs.
-
-            **Community:** [Dark Matters Discord](https://discord.gg/mvgC6aXY)
-
-            See [CHANGELOG.md](CHANGELOG.md) for full release notes.
+          releaseId: ${{ needs.create-release.outputs.release_id }}
 
   # ── Homebrew Formula aktualisieren ──────────────────────────────────────────
 
   homebrew:
     name: Update Homebrew Formula
-    needs: [cli]
+    needs: [cli, gui]
+    if: ${{ !contains(github.ref_name, 'alpha') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      # Tag-Checkouts sind detached HEAD → main auschecken, sonst schlägt der Push fehl
       - uses: actions/checkout@v4
-
-      - name: Download macOS arm64 CLI artifact
-        uses: actions/download-artifact@v4
         with:
-          name: cli-aarch64-apple-darwin
-          path: dist/
+          ref: main
 
       - name: Compute SHA256 of source tarball
         id: sha
         run: |
-          VERSION="${{ github.ref_name }}"
-          URL="https://github.com/lindekai/AstroRAW-o-Matic/archive/refs/tags/${VERSION}.tar.gz"
-          curl -sL "$URL" -o source.tar.gz
+          TAG="${GITHUB_REF_NAME}"
+          URL="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz"
+          curl -fsSL "$URL" -o source.tar.gz
           SHA=$(sha256sum source.tar.gz | awk '{print $1}')
-          echo "sha256=${SHA}" >> $GITHUB_OUTPUT
-          echo "version=${VERSION#v}" >> $GITHUB_OUTPUT
+          echo "sha256=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Update Formula/astroraw-o-matic.rb
         run: |
           VERSION="${{ steps.sha.outputs.version }}"
           SHA="${{ steps.sha.outputs.sha256 }}"
-          sed -i "s|PLACEHOLDER_SHA256|${SHA}|g" Formula/astroraw-o-matic.rb
-          sed -i "s|/tags/v[0-9.]*/|/tags/v${VERSION}/|g" Formula/astroraw-o-matic.rb
+          sed -i -E "s|/tags/v[0-9A-Za-z.-]+\.tar\.gz|/tags/v${VERSION}.tar.gz|" Formula/astroraw-o-matic.rb
+          sed -i -E "s|^(  sha256 )\"[^\"]*\"|\1\"${SHA}\"|" Formula/astroraw-o-matic.rb
+          git diff Formula/astroraw-o-matic.rb
 
       - name: Commit updated formula
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add Formula/astroraw-o-matic.rb
-          git commit -m "chore: update Homebrew formula to v${{ steps.sha.outputs.version }}" || true
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: update Homebrew formula to v${{ steps.sha.outputs.version }}"
+          git push origin HEAD:main

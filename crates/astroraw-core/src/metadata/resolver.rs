@@ -175,8 +175,8 @@ impl<'a> MetadataResolver<'a> {
         // Pixel size (×binning as N.I.N.A. does)
         let px = cam.and_then(|c| c.pixel_size_x).unwrap_or(4.3) * binx as f64;
         let py = cam.and_then(|c| c.pixel_size_y).unwrap_or(4.3) * biny as f64;
-        header.push_float("XPIXSZ", px, "Pixel width [µm]");
-        header.push_float("YPIXSZ", py, "Pixel height [µm]");
+        header.push_float("XPIXSZ", px, "Pixel width [um]");
+        header.push_float("YPIXSZ", py, "Pixel height [um]");
 
         // Temperature
         if let Some(t) = cam.and_then(|c| c.set_temp) {
@@ -246,7 +246,15 @@ impl<'a> MetadataResolver<'a> {
             header.push_str("TELESCOP", tel, "Telescope or lens");
         }
 
-        let focallen = eq.and_then(|e| e.focal_length).or(self.raw.focal_length);
+        let session_focallen = eq.and_then(|e| e.focal_length);
+        let focallen = session_focallen.or(self.raw.focal_length);
+        if let (None, Some(fl)) = (session_focallen, self.raw.focal_length) {
+            // On a telescope the camera often reports a bogus lens (e.g. 50 mm via T-ring).
+            warnings.push(format!(
+                "FOCALLEN = {fl} mm taken from EXIF. On a telescope this is usually wrong // \
+                 set the focal length in the session."
+            ));
+        }
         if let Some(fl) = focallen {
             header.push_float("FOCALLEN", fl, "Focal length [mm]");
         }
@@ -339,7 +347,7 @@ impl<'a> MetadataResolver<'a> {
             header.push_int("FOCUSPOS", fp as i64, "Focuser position [steps] (alias)");
         }
         if let Some(fs) = foc.and_then(|f| f.step_size) {
-            header.push_float("FOCUSSZ", fs, "Focuser step size [µm]");
+            header.push_float("FOCUSSZ", fs, "Focuser step size [um]");
         }
         if let Some(ft) = foc.and_then(|f| f.temperature) {
             header.push_float("FOCTEMP", ft, "Focuser temperature [°C]");

@@ -62,17 +62,19 @@ pub fn run(args: ConvertArgs, verbose: bool) -> i32 {
     eprintln!();
     display::batch_summary(&summary);
 
-    if summary.failed > 0 {
-        for result in &summary.results {
-            if !result.success {
-                if let Some(ref err) = result.error {
-                    eprintln!("  [FAIL] {}: {}", result.input.display(), err);
-                }
-            }
-            for warn in &result.warnings {
-                eprintln!("  [WARN] {}: {}", result.input.display(), warn);
+    // Warnings matter on success too (e.g. a bogus FOCALLEN from EXIF).
+    for result in &summary.results {
+        if !result.success {
+            if let Some(ref err) = result.error {
+                eprintln!("  [FAIL] {}: {}", result.input.display(), err);
             }
         }
+        for warn in &result.warnings {
+            eprintln!("  [WARN] {}: {}", result.input.display(), warn);
+        }
+    }
+
+    if summary.failed > 0 {
         1
     } else {
         0

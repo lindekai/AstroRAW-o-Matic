@@ -5,7 +5,7 @@
 
   let activeTab = "workflow";
   let lang = "de";
-  const version = "0.3.0";
+  export let version = "";
   const discordUrl = "https://discord.gg/mvgC6aXY";
   const githubUrl = "https://github.com/lindekai/AstroRAW-o-Matic";
 

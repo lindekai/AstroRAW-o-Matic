@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] // 2026-12-03
+
 ### Added
 - Folder picker und Ordner-Drag & Drop in der GUI (rekursiver CR2-Scan)
 - Dark Matters Logo als App-Icon (im Release-Build sichtbar)
@@ -22,10 +26,15 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - BZERO=32768 entfernt — Canon 14-bit RAW (0..16383) passt in signed 16-bit ohne Offset
 - ROWORDER entfernt — verursachte Bild-Flip und Bayer-Pattern-Verschiebung in Siril
 - clearAll() in der GUI synchronisiert korrekt zurück zu `selectedFiles` im Parent
+- Homebrew-Formula: `cargo install` statt `cargo build` mit `std_cargo_args` (ungültige Flags), Test prüft die Versionsnummer
 
 ### Maintenance
 - CI green again: `cargo fmt`, all clippy findings fixed (`-D warnings`), unused dependencies removed
 - Minimum Rust version is now 1.87
+- Release-Workflow: eine Draft-Release für alle Jobs (keine doppelten Drafts mehr), Release Notes aus dem CHANGELOG
+- Release-Workflow: macOS-Intel-Builds als Cross-Build auf `macos-latest` (`macos-13`-Runner abgeschaltet)
+- Release-Workflow: Homebrew-Job pusht auf `main` statt aus detached HEAD, URL/SHA-Update funktioniert auch nach dem ersten Release
+- Tauri-npm-Pakete an die Rust-Crates angeglichen (`@tauri-apps/api` 2.13, `plugin-dialog` 2.9, `plugin-opener` 2.7) – die Tauri-CLI bricht sonst den Build ab
 
 ### Docs
 - HANDOVER.md für Session-Kontinuität bei Wechsel auf andere Rechner

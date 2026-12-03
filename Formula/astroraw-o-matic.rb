@@ -6,17 +6,10 @@ class AstrorawOMatic < Formula
   license "MIT"
   head "https://github.com/lindekai/AstroRAW-o-Matic.git", branch: "main"
 
-  bottle do
-    # Bottles are generated automatically via GitHub Actions after each release.
-    # Run: brew test-bot --only-formulae astroraw-o-matic
-  end
-
   depends_on "rust" => :build
 
   def install
-    system "cargo", "build", "--release", "--bin", "astroraw-o-matic",
-           *std_cargo_args(root: buildpath, path: "crates/astroraw-cli")
-    bin.install "target/release/astroraw-o-matic"
+    system "cargo", "install", *std_cargo_args(path: "crates/astroraw-cli")
   end
 
   def caveats
@@ -35,6 +28,6 @@ class AstrorawOMatic < Formula
   end
 
   test do
-    assert_match "AstroRAW-o-Matic", shell_output("#{bin}/astroraw-o-matic --version")
+    assert_match version.to_s, shell_output("#{bin}/astroraw-o-matic --version")
   end
 end

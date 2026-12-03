@@ -2,6 +2,7 @@
   import { invoke } from "@tauri-apps/api/core";
   import { open, save } from "@tauri-apps/plugin-dialog";
   import { getCurrentWindow } from "@tauri-apps/api/window";
+  import { getVersion } from "@tauri-apps/api/app";
   import { onMount } from "svelte";
   import SessionForm from "./lib/SessionForm.svelte";
   import FileList from "./lib/FileList.svelte";
@@ -17,10 +18,13 @@
   let sessionStatus = "";
   let helpOpen = false;
   let dragOver = false;
+  // CLI und GUI teilen sich die Workspace-Version (tauri.conf.json)
+  let appVersion = "";
 
   const RAW_EXTS = ["cr2", "nef", "arw", "raf"];
 
   onMount(async () => {
+    appVersion = await getVersion();
     const win = getCurrentWindow();
     const unlisten = await win.onDragDropEvent(async (event) => {
       const type = event.payload.type;
@@ -215,10 +219,10 @@
     </div>
 
   </div>
-  <Footer cliVersion="0.3.0" guiVersion="0.3.0" />
+  <Footer cliVersion={appVersion} guiVersion={appVersion} />
 </main>
 
-<HelpDialog bind:open={helpOpen} />
+<HelpDialog bind:open={helpOpen} version={appVersion} />
 
 <style>
   :global(*, *::before, *::after) { box-sizing: border-box; margin: 0; padding: 0; }

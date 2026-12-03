@@ -115,7 +115,7 @@ Alles, was du links einträgst, steht danach im Header jeder konvertierten Datei
 - 📂 **Drag & Drop** von Dateien und ganzen Ordnern – CR2s werden rekursiv gefunden
 - 💾 **Session-JSON laden / speichern** – eine Datei pro Setup, auch für die CLI nutzbar
 - ▶️ **Nach FITS konvertieren** mit Ergebnis pro Datei (✓ / ✗)
-- 🌓 **Heller und dunkler Modus** – *Auto* folgt der Systemeinstellung, oder Hell / Dunkel fest in der Toolbar wählen *(ab dem nächsten Release nach v0.4.0)*
+- 🌓 **Heller und dunkler Modus** – *Auto* folgt der Systemeinstellung, oder Hell / Dunkel fest in der Toolbar wählen
 
 ## 🔭 Das N.I.N.A.-Plugin
 

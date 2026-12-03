@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [0.4.1] // 2026-12-03
+
 ### Added
 - GUI: heller und dunkler Modus. *Auto* (Standard) folgt der Systemeinstellung, der Umschalter in der Toolbar wechselt Auto → Hell → Dunkel; die Wahl wird gespeichert, die Fenster-Titelleiste wechselt mit
 

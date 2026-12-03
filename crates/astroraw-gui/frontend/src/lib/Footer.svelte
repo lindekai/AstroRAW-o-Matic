@@ -34,8 +34,8 @@
     align-items: center;
     justify-items: stretch;
     padding: 0 16px;
-    background: #1a1f2e;
-    border-top: 1px solid #2d3748;
+    background: var(--c-surface);
+    border-top: 1px solid var(--c-border);
     flex-shrink: 0;
     height: 28px;
   }
@@ -62,17 +62,17 @@
 
   .item {
     font-size: 12px;
-    color: #4a5568;
+    color: var(--c-text-faint);
   }
 
   .sep {
     font-size: 12px;
-    color: #2d3748;
+    color: var(--c-text-ghost);
   }
 
   .community {
     font-size: 12px;
-    color: #63b3ed;
+    color: var(--c-accent);
     background: none;
     border: none;
     cursor: pointer;

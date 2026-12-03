@@ -102,9 +102,9 @@
   .sf { padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; }
 
   .sec {
-    font-size: 9px; font-weight: 700; color: #63b3ed;
+    font-size: 9px; font-weight: 700; color: var(--c-accent);
     letter-spacing: 1px; margin-top: 6px;
-    padding-bottom: 2px; border-bottom: 1px solid #2d3748;
+    padding-bottom: 2px; border-bottom: 1px solid var(--c-border);
   }
 
   .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; padding-top: 3px; }
@@ -117,21 +117,21 @@
   .checks { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding-top: 2px; }
   .ck {
     display: flex; align-items: center; gap: 4px;
-    font-size: 11px; color: #a0aec0; cursor: pointer;
+    font-size: 11px; color: var(--c-text-muted); cursor: pointer;
   }
-  .ck input[type="checkbox"] { width: auto; height: auto; accent-color: #63b3ed; }
+  .ck input[type="checkbox"] { width: auto; height: auto; accent-color: var(--c-accent); }
 
-  .hint { font-size: 9px; color: #4a5568; margin-top: 1px; }
+  .hint { font-size: 9px; color: var(--c-text-faint); margin-top: 1px; }
 
   .computed {
     height: 22px;
     line-height: 22px;
     padding: 0 5px;
-    background: #0f1117;
-    border: 1px solid #2d3748;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
     border-radius: 3px;
     font-size: 11px;
-    color: #63b3ed;
+    color: var(--c-accent);
     font-weight: 600;
   }
 </style>

@@ -36,7 +36,7 @@
 <style>
   .convert-panel {
     padding: 10px 12px;
-    border-top: 1px solid #2d3748;
+    border-top: 1px solid var(--c-border);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -50,9 +50,9 @@
   }
 
   .dir-btn {
-    background: #2d3748;
-    color: #a0aec0;
-    border: 1px solid #4a5568;
+    background: var(--c-border);
+    color: var(--c-text-muted);
+    border: 1px solid var(--c-border-strong);
     border-radius: 4px;
     padding: 5px 10px;
     font-size: 12px;
@@ -60,18 +60,18 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .dir-btn:hover { background: #3d4f66; color: #e2e8f0; }
+  .dir-btn:hover { background: var(--c-hover); color: var(--c-text); }
 
   .dir-label {
     font-size: 12px;
-    color: #718096;
+    color: var(--c-text-dim);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .convert-btn {
-    background: #2b6cb0;
+    background: var(--c-accent-strong);
     color: white;
     border: none;
     border-radius: 5px;
@@ -82,6 +82,6 @@
     width: 100%;
     letter-spacing: 0.3px;
   }
-  .convert-btn:hover:not(:disabled) { background: #3182ce; }
+  .convert-btn:hover:not(:disabled) { background: var(--c-accent-hover); }
   .convert-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>

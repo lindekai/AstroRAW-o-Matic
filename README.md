@@ -115,7 +115,7 @@ Everything you enter on the left ends up in the header of every converted file:
 - 📂 **Drag & drop** files and whole folders – CR2s are found recursively
 - 💾 **Load / save session JSON** – one file per setup, reusable for the CLI
 - ▶️ **Convert to FITS** with a result per file (✓ / ✗)
-- 🌓 **Light and dark mode** – *Auto* follows your system setting, or pin light / dark in the toolbar
+- 🌓 **Light and dark mode** – *Auto* follows your system setting, or pin light / dark in the toolbar *(from the next release after v0.4.0)*
 
 ## 🔭 The N.I.N.A. plugin
 

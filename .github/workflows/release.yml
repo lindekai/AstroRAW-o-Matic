@@ -65,6 +65,10 @@ jobs:
     name: CLI // ${{ matrix.target }}
     needs: create-release
     runs-on: ${{ matrix.runner }}
+    # Draft-Releases sind nur mit Schreibrecht sichtbar – ohne das meldet
+    # `gh release upload` "release not found".
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:

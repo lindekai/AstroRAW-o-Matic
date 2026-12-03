@@ -90,10 +90,16 @@ Stand: Architektur und C#-Grundgerüst stehen – [Details unten](#-das-nina-plu
 
 ## 🖥️ Die GUI
 
-<p align="center">
-  <img src="docs/images/gui-main.png" alt="AstroRAW-o-Matic-GUI: links das Session-Formular (Session, Kamera, Teleskop, Standort, Ausgabe), rechts die RAW-Dateiliste und der Konvertieren-Button" width="85%">
-  <br><sub>Links das Session-Formular, rechts die RAW-Dateien – v0.4.0 unter macOS</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/gui-dark.png" alt="AstroRAW-o-Matic-GUI im dunklen Modus: links das Session-Formular, rechts die RAW-Dateiliste und der Konvertieren-Button"></td>
+    <td align="center" width="50%"><img src="docs/images/gui-light.png" alt="AstroRAW-o-Matic-GUI im hellen Modus: links das Session-Formular, rechts die RAW-Dateiliste und der Konvertieren-Button"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>🌙 Dunkel</sub></td>
+    <td align="center"><sub>☀️ Hell</sub></td>
+  </tr>
+</table>
 
 Alles, was du links einträgst, steht danach im Header jeder konvertierten Datei:
 
@@ -109,6 +115,7 @@ Alles, was du links einträgst, steht danach im Header jeder konvertierten Datei
 - 📂 **Drag & Drop** von Dateien und ganzen Ordnern – CR2s werden rekursiv gefunden
 - 💾 **Session-JSON laden / speichern** – eine Datei pro Setup, auch für die CLI nutzbar
 - ▶️ **Nach FITS konvertieren** mit Ergebnis pro Datei (✓ / ✗)
+- 🌓 **Heller und dunkler Modus** – *Auto* folgt der Systemeinstellung, oder Hell / Dunkel fest in der Toolbar wählen *(ab dem nächsten Release nach v0.4.0)*
 
 ## 🔭 Das N.I.N.A.-Plugin
 

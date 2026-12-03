@@ -90,10 +90,16 @@ Status: architecture and C# scaffold are in place – [details below](#-the-nina
 
 ## 🖥️ The GUI
 
-<p align="center">
-  <img src="docs/images/gui-main.png" alt="AstroRAW-o-Matic GUI: session form on the left (session, camera, telescope, location, output), RAW file list and convert button on the right" width="85%">
-  <br><sub>Session form on the left, RAW files on the right – v0.4.0 on macOS</sub>
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/gui-dark.png" alt="AstroRAW-o-Matic GUI in dark mode: session form on the left, RAW file list and convert button on the right"></td>
+    <td align="center" width="50%"><img src="docs/images/gui-light.png" alt="AstroRAW-o-Matic GUI in light mode: session form on the left, RAW file list and convert button on the right"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>🌙 Dark</sub></td>
+    <td align="center"><sub>☀️ Light</sub></td>
+  </tr>
+</table>
 
 Everything you enter on the left ends up in the header of every converted file:
 
@@ -109,6 +115,7 @@ Everything you enter on the left ends up in the header of every converted file:
 - 📂 **Drag & drop** files and whole folders – CR2s are found recursively
 - 💾 **Load / save session JSON** – one file per setup, reusable for the CLI
 - ▶️ **Convert to FITS** with a result per file (✓ / ✗)
+- 🌓 **Light and dark mode** – *Auto* follows your system setting, or pin light / dark in the toolbar *(from the next release after v0.4.0)*
 
 ## 🔭 The N.I.N.A. plugin
 

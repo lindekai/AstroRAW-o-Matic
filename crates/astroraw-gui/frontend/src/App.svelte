@@ -10,6 +10,7 @@
   import ResultsPanel from "./lib/ResultsPanel.svelte";
   import Footer from "./lib/Footer.svelte";
   import HelpDialog from "./lib/HelpDialog.svelte";
+  import { applyTheme, loadTheme, nextTheme, THEME_LABEL } from "./lib/theme.js";
 
   let selectedFiles = [];
   let outputDir = "";
@@ -20,6 +21,11 @@
   let dragOver = false;
   // CLI und GUI teilen sich die Workspace-Version (tauri.conf.json)
   let appVersion = "";
+  let theme = loadTheme();
+  function cycleTheme() {
+    theme = nextTheme(theme);
+    applyTheme(theme);
+  }
 
   const RAW_EXTS = ["cr2", "nef", "arw", "raf"];
 
@@ -190,6 +196,11 @@
     {#if sessionStatus}
       <span class="status-msg">{sessionStatus}</span>
     {/if}
+    <button
+      class="tb-btn theme-btn"
+      on:click={cycleTheme}
+      title="Darstellung: Auto (folgt dem System) → Hell → Dunkel"
+    >{THEME_LABEL[theme]}</button>
     <button class="tb-btn help-btn" on:click={() => helpOpen = true}>? Hilfe</button>
   </div>
 
@@ -228,24 +239,24 @@
   :global(*, *::before, *::after) { box-sizing: border-box; margin: 0; padding: 0; }
   :global(body) {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: #0f1117;
-    color: #e2e8f0;
+    background: var(--c-bg);
+    color: var(--c-text);
     font-size: 13px;
     height: 100vh;
     overflow: hidden;
   }
   :global(input, select) {
-    background: #1a202c;
-    border: 1px solid #2d3748;
-    color: #e2e8f0;
+    background: var(--c-surface-2);
+    border: 1px solid var(--c-border);
+    color: var(--c-text);
     border-radius: 3px;
     padding: 2px 5px;
     font-size: 11px;
     width: 100%;
     height: 22px;
   }
-  :global(input:focus, select:focus) { outline: none; border-color: #63b3ed; }
-  :global(label) { color: #718096; font-size: 10px; display: block; margin-bottom: 1px; white-space: nowrap; }
+  :global(input:focus, select:focus) { outline: none; border-color: var(--c-accent); }
+  :global(label) { color: var(--c-text-dim); font-size: 10px; display: block; margin-bottom: 1px; white-space: nowrap; }
 
   main {
     display: flex;
@@ -253,7 +264,7 @@
     height: 100vh;
     overflow: hidden;
   }
-  main.drag-over { outline: 2px solid #63b3ed; outline-offset: -2px; }
+  main.drag-over { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 
   /* Toolbar */
   .toolbar {
@@ -261,23 +272,24 @@
     align-items: center;
     gap: 6px;
     padding: 5px 10px;
-    background: #1a1f2e;
-    border-bottom: 1px solid #2d3748;
+    background: var(--c-surface);
+    border-bottom: 1px solid var(--c-border);
     flex-shrink: 0;
   }
-  .toolbar-label { font-size: 11px; color: #4a5568; margin-right: 2px; }
+  .toolbar-label { font-size: 11px; color: var(--c-text-faint); margin-right: 2px; }
   .tb-btn {
-    background: #2d3748;
-    color: #a0aec0;
-    border: 1px solid #4a5568;
+    background: var(--c-border);
+    color: var(--c-text-muted);
+    border: 1px solid var(--c-border-strong);
     border-radius: 3px;
     padding: 3px 9px;
     font-size: 11px;
     cursor: pointer;
   }
-  .tb-btn:hover { background: #3d4f66; color: #e2e8f0; }
-  .help-btn { margin-left: auto; color: #63b3ed; border-color: #2b6cb0; }
-  .status-msg { font-size: 11px; color: #68d391; margin-left: 4px; }
+  .tb-btn:hover { background: var(--c-hover); color: var(--c-text); }
+  .theme-btn { margin-left: auto; min-width: 84px; }
+  .help-btn { color: var(--c-accent); border-color: var(--c-accent-strong); }
+  .status-msg { font-size: 11px; color: var(--c-ok); margin-left: 4px; }
 
   /* Layout */
   .layout {
@@ -289,9 +301,9 @@
   }
 
   .left {
-    border-right: 1px solid #2d3748;
+    border-right: 1px solid var(--c-border);
     overflow-y: auto;
-    background: #0f1117;
+    background: var(--c-bg);
   }
 
   .right {

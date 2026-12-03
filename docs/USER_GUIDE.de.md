@@ -1,6 +1,6 @@
 # AstroRAW-o-Matic // Benutzerhandbuch
 
-**Version 0.3.0** | [English version](USER_GUIDE.md) | [Dark Matters Community](https://discord.gg/mvgC6aXY)
+**Version 0.4.1** | [English version](USER_GUIDE.md) | [Dark Matters Community](https://discord.gg/mvgC6aXY)
 
 ---
 
@@ -36,11 +36,22 @@ AstroRAW-o-Matic konvertiert DSLR-RAW-Dateien (Canon CR2) in FITS-Dateien für d
 
 ## Installation
 
-### Voraussetzungen
+### Download (empfohlen)
 
-- Rust 1.87+ → [rustup.rs](https://rustup.rs)
+Fertige Installer (GUI) und CLI-Archive für macOS (Apple Silicon / Intel), Windows und Linux
+liegen bei jedem [Release](https://github.com/lindekai/AstroRAW-o-Matic/releases).
+macOS-Builds sind noch nicht notarisiert: beim ersten Start Rechtsklick auf die App → **Öffnen**.
 
-### Build
+### macOS (Homebrew, CLI)
+
+```bash
+brew tap lindekai/astroraw-o-matic https://github.com/lindekai/AstroRAW-o-Matic
+brew install astroraw-o-matic
+```
+
+### Aus dem Quellcode
+
+Voraussetzung: Rust 1.87+ → [rustup.rs](https://rustup.rs)
 
 ```bash
 git clone https://github.com/lindekai/AstroRAW-o-Matic.git
@@ -100,7 +111,7 @@ DSLR-Aufnahmen (CR2)
 
 **Option 1 // Drag & Drop:** CR2-Dateien aus dem Finder direkt ins Fenster ziehen.
 
-**Option 2 // Datei-Dialog:** Auf **+ Add Files** klicken.
+**Option 2 // Datei-Dialog:** Auf **+ Dateien** klicken – oder auf **📁 Ordner**, um einen ganzen Ordner (rekursiv) zu laden.
 
 Session Date und Session Time werden automatisch aus dem EXIF der ersten geladenen Datei vorausgefüllt.
 
@@ -143,7 +154,16 @@ Beispiel: `session_{object}_{date}` → `session_Horsehead_Nebula_2026-05-17.jso
 
 1. Output-Ordner wählen: **Output Folder**
 2. **Convert to FITS** klicken
-3. Ergebnisse werden unten angezeigt (Succeeded / Failed)
+3. Ergebnisse werden unten angezeigt (✓ / ✗ pro Datei)
+
+Hinweise erscheinen als **⚠** unter der jeweiligen Datei. Wichtig ist vor allem:
+*„FOCALLEN = 50 mm taken from EXIF …"* – die Kamera meldet am Teleskop oft ein falsches Objektiv
+(z. B. 50 mm über den T-Ring). Dann **Focal Length** im Formular eintragen.
+
+### Darstellung (Hell / Dunkel)
+
+Der Knopf rechts in der Toolbar schaltet die Darstellung um: **🖥 Auto → ☀️ Hell → 🌙 Dunkel**.
+*Auto* (Standard) folgt der Systemeinstellung von macOS bzw. Windows. Die Wahl wird gespeichert.
 
 ---
 
@@ -290,7 +310,7 @@ astroraw-o-matic convert ./RAW \
 | PEDESTAL | Schwarzpegel [ADU] | rawler |
 | WHITELEV | Sättigungspegel [ADU] | rawler |
 | CBLACK_R/G/B | WB-Koeffizienten | rawler |
-| SWCREATE | AstroRAW-o-Matic v0.3.0 | fest |
+| SWCREATE | AstroRAW-o-Matic + Version | fest |
 | HISTORY | Konvertierungsnachweis | automatisch |
 
 ---
@@ -305,6 +325,12 @@ GBRG // wird automatisch korrekt gesetzt. Nicht manuell ändern.
 
 **Was tun wenn das Datum in der Kamera falsch war?**
 `--date-obs "2024-01-09T21:34:00"` in der CLI, oder `date_obs` im Session-JSON, oder `session_date` + `session_time` in der GUI.
+
+**Kann ich Umlaute und Sonderzeichen eingeben?**
+Ja. FITS-Header erlauben nur ASCII, deshalb wird beim Schreiben umgewandelt: ä → ae, ö → oe, ü → ue, ß → ss, µ → u, ° → deg, α → a. Apostrophe (z. B. „Barnard's Loop") werden korrekt maskiert.
+
+**Warum steht FOCALLEN = 50 im Header?**
+Die Brennweite kam aus dem EXIF, weil in der Session keine eingetragen war. Am Teleskop ist dieser Wert meist falsch – AstroRAW-o-Matic warnt dann. Brennweite (und Öffnung) in GUI oder Session-JSON eintragen.
 
 **Kann ich mehrere verschiedene Objekte in einer Batch-Konvertierung haben?**
 Ja // über `file_overrides` im Session-JSON kannst du für einzelne Dateien `object`, `frame_type`, `filter` und `date_obs` überschreiben.

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "object": "M 42",
+  "observer": "Kai Linde",
+  "frame_type": "light",
+  "equipment": {
+    "telescope": "Skywatcher 200/1000 PDS + Baader MPCC Mark III",
+    "focal_length": 1000.0,
+    "aperture": 200.0,
+    "filter": "UV/IR Cut",
+    "camera": { "make": "Canon", "model": "EOS 600D", "pixel_size_x": 4.3, "pixel_size_y": 4.3 }
+  },
+  "output": { "raw_mode": "raw_bayer", "header_mode": "astro", "overwrite": true, "write_history": true }
+}

@@ -1,0 +1,11 @@
+# Siril-Skript: FITS aus AstroRAW-o-Matic debayern (Pattern aus dem Header) und als PNG speichern.
+# Erwartet im Arbeitsverzeichnis eine Datei m42.fits (Kopie einer konvertierten FITS).
+#
+# Aufruf (macOS):
+#   /Applications/Siril.app/Contents/MacOS/siril-cli -d <ordner-mit-m42.fits> -s "$PWD/tools/siril_render.ssf"
+# Siril loggt dabei "Filter Pattern: GBRG from header".
+requires 1.2.0
+calibrate_single m42 -debayer
+load pp_m42
+autostretch
+savepng m42_siril

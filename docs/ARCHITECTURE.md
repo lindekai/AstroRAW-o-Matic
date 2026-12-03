@@ -47,6 +47,10 @@ Priority chain:
 3. RAW EXIF (`RawMetadata`)
 4. hard defaults
 
+Warnings (shown by CLI as `[WARN]` and in the GUI as ⚠) include e.g. a missing
+`INSTRUME`/`ISOSPEED`, an unknown Bayer pattern and **`FOCALLEN` taken only from EXIF**
+(on a telescope the camera usually reports a bogus lens, e.g. 50 mm via T-ring).
+
 ### fits::writer
 Writes a FITS 2880-byte-block-aligned file from a `FitsHeader` + `RawPixelData`.
 - Mandatory header block
@@ -54,6 +58,10 @@ Writes a FITS 2880-byte-block-aligned file from a `FitsHeader` + `RawPixelData`.
 - Pad to block boundary
 - **Kein BZERO/BSCALE** — Canon 14-bit (0..16383) passt in signed 16-bit
 - **PEDESTAL=2046** — Siril subtrahiert Schwarzpegel vor Debayering
+- **Header-Karten sind reines ASCII** (`to_fits_ascii()`): Umlaute/µ/°/Griechisch werden
+  transliteriert (ö → oe, µ → u, ° → deg, α → a), Rest → `?`. Apostrophe in String-Werten
+  werden verdoppelt (`'Barnard''s Loop'`). Lange Werte werden erst nach der Umwandlung
+  gekürzt (kein Schnitt mitten in einem UTF-8-Zeichen). Tests in `fits/writer.rs`.
 
 ### session::loader
 Reads and deserializes a session JSON file into `SessionMetadata`.
@@ -96,6 +104,25 @@ Tauri + Svelte GUI. Uses `astroraw-core` directly via Tauri commands — no subp
 - `ResultsPanel.svelte` // conversion results display
 - `HelpDialog.svelte` // help modal DE/EN, 6 tabs incl. About
 - `Footer.svelte` // version, Dark Matters link, author
+
+Version shown in footer and About tab is read at runtime via `getVersion()` (from
+`tauri.conf.json`) – never hardcode it.
+
+### Theme (light / dark)
+- `frontend/src/theme.css` // all colors as `--c-*` variables, one dark and one light palette.
+  **No hardcoded colors in components** – add a token to both palettes instead.
+- Default *Auto*: follows `prefers-color-scheme`. `data-theme="light|dark"` on `<html>` forces a variant.
+- `frontend/src/lib/theme.js` // `loadTheme` / `applyTheme` / `nextTheme`, persisted in
+  `localStorage` (`astroraw.theme`), also sets the native window theme
+  (`getCurrentWindow().setTheme`, capability `core:window:allow-set-theme`).
+- Applied in `main.js` before mount to avoid a flash; toggle button in the toolbar (`App.svelte`).
+
+### Version sync Rust ↔ npm (important)
+The Tauri CLI aborts the build if Rust crates and npm packages differ in major/minor
+(`tauri` ↔ `@tauri-apps/api`, `tauri-plugin-dialog` ↔ `@tauri-apps/plugin-dialog`,
+`tauri-plugin-opener` ↔ `@tauri-apps/plugin-opener`). The npm packages are pinned with `~`
+and `Cargo.lock` is committed. When updating Tauri crates, update the npm packages to the
+same minor version.
 
 ### Tauri commands (src-tauri/src/commands.rs)
 - `convert_files` // calls `astroraw-core::convert_batch()`

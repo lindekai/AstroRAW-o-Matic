@@ -6,7 +6,7 @@ AstroRAW-o-Matic is MIT licensed.
 
 | Dependency | License | Notes |
 |------------|---------|-------|
-| kamadak-exif | MIT | Pure Rust EXIF reader // MIT compatible |
+| kamadak-exif | BSD-2-Clause | Pure Rust EXIF reader // MIT compatible |
 | serde / serde_json | MIT/Apache-2.0 | Standard, fully compatible |
 | clap | MIT/Apache-2.0 | Fully compatible |
 | thiserror | MIT/Apache-2.0 | Fully compatible |
@@ -14,6 +14,7 @@ AstroRAW-o-Matic is MIT licensed.
 | tracing | MIT | Fully compatible |
 | chrono | MIT/Apache-2.0 | Fully compatible |
 | walkdir | MIT/Unlicense | Fully compatible |
+| rawler | **LGPL-2.1** | RAW pixel decoding // see below, open issue |
 
 ## LibRaw (planned)
 
@@ -31,7 +32,23 @@ LGPL allows dynamic linking without license propagation to the calling applicati
 **Static linking LibRaw would require releasing AstroRAW-o-Matic under a license compatible with LGPL.**
 We will default to dynamic linking and document this clearly in build instructions.
 
-Alternatively, `rawler` (pure Rust RAW decoder, MIT licensed) is being evaluated as a fully MIT-compatible alternative for pixel data extraction.
+## rawler (in use) – ⚠️ open issue
+
+AstroRAW-o-Matic uses [`rawler`](https://github.com/dnglab/dnglab) 0.6 for RAW pixel decoding.
+**`rawler` is licensed LGPL-2.1, not MIT** (checked via `cargo metadata`, 2026-12-03).
+
+Rust links crates statically, so `rawler` is compiled into every released binary (CLI and GUI).
+For LGPL-2.1 that means users must be able to relink against a modified `rawler` – with a
+statically linked Rust binary this is in practice only possible by providing the complete
+source (which is the case: the repository is public) plus build instructions.
+
+**To be decided by the maintainer** (no change made yet):
+
+- keep `rawler` and document the LGPL obligations for binary releases (source link, build instructions, license text in the release), or
+- relicense / dual-license AstroRAW-o-Matic compatibly, or
+- replace `rawler` with an MIT/Apache-licensed decoder.
+
+This is not legal advice – please verify before larger distribution.
 
 ## FITS libraries
 

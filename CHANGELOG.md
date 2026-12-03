@@ -26,6 +26,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - BZERO=32768 entfernt — Canon 14-bit RAW (0..16383) passt in signed 16-bit ohne Offset
 - ROWORDER entfernt — verursachte Bild-Flip und Bayer-Pattern-Verschiebung in Siril
 - clearAll() in der GUI synchronisiert korrekt zurück zu `selectedFiles` im Parent
+- FITS-Header sind jetzt garantiert reines ASCII (FITS-Standard): Umlaute aus GUI-Eingaben werden transliteriert (ö → oe, µ → u, ° → deg …), `µm` in Kommentaren durch `um` ersetzt
+- Apostrophe in String-Werten werden verdoppelt (`Barnard''s Loop`) – vorher kaputter Header
+- Kein Absturz mehr bei langen Header-Werten mit Nicht-ASCII-Zeichen (Schnitt mitten im UTF-8-Zeichen)
 - Homebrew-Formula: `cargo install` statt `cargo build` mit `std_cargo_args` (ungültige Flags), Test prüft die Versionsnummer
 
 ### Maintenance

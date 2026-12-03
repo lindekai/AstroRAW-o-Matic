@@ -11,6 +11,42 @@ const FITS_BLOCK_SIZE: usize = 2880;
 const FITS_RECORD_SIZE: usize = 80;
 const FITS_RECORDS_PER_BLOCK: usize = 36;
 
+/// FITS header cards may only contain printable ASCII (0x20..=0x7E).
+/// Common non-ASCII characters from user input (German umlauts, µ, °, Greek
+/// filter names) are transliterated, anything else becomes '?'.
+fn to_fits_ascii(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            ' '..='~' => out.push(ch),
+            'ä' => out.push_str("ae"),
+            'ö' => out.push_str("oe"),
+            'ü' => out.push_str("ue"),
+            'Ä' => out.push_str("Ae"),
+            'Ö' => out.push_str("Oe"),
+            'Ü' => out.push_str("Ue"),
+            'ß' => out.push_str("ss"),
+            'µ' | 'μ' => out.push('u'),
+            '°' => out.push_str("deg"),
+            'α' => out.push('a'),
+            'β' => out.push('b'),
+            'é' | 'è' | 'ê' => out.push('e'),
+            'á' | 'à' | 'â' => out.push('a'),
+            'ó' | 'ò' | 'ô' => out.push('o'),
+            'í' | 'ì' | 'î' => out.push('i'),
+            'ú' | 'ù' | 'û' => out.push('u'),
+            'ñ' => out.push('n'),
+            'ç' => out.push('c'),
+            '\t' | '\n' | '\r' => out.push(' '),
+            '″' | '“' | '”' | '„' => out.push('"'),
+            '′' | '‘' | '’' => out.push('\''),
+            '–' | '—' => out.push('-'),
+            _ => out.push('?'),
+        }
+    }
+    out
+}
+
 #[derive(Default)]
 pub struct FitsWriter;
 
@@ -71,6 +107,7 @@ impl FitsWriter {
         // COMMENT / HISTORY / BLANK // value fills rest of card
         if matches!(rec.keyword.as_str(), "COMMENT" | "HISTORY" | "CONTINUE") {
             if let FitsValue::Str(ref s) = rec.value {
+                let s = to_fits_ascii(s);
                 let s_bytes = s.as_bytes();
                 let copy_len = s_bytes.len().min(FITS_RECORD_SIZE - 8);
                 card[8..8 + copy_len].copy_from_slice(&s_bytes[..copy_len]);
@@ -85,12 +122,16 @@ impl FitsWriter {
         // String values need special layout: '..value..'   / comment
         if let FitsValue::Str(s) = &rec.value {
             // Max string content: 68 chars (card[10..78], leaving room for two quotes)
+            // Single quotes inside a value are written as two quotes (FITS standard).
             let max_str = 68usize;
-            let content = if s.len() > max_str {
-                &s[..max_str]
-            } else {
-                s.as_str()
-            };
+            let mut content = to_fits_ascii(s).replace('\'', "''");
+            if content.len() > max_str {
+                content.truncate(max_str);
+                // Never leave a dangling half of an escaped quote pair
+                if content.ends_with('\'') && !content.ends_with("''") {
+                    content.pop();
+                }
+            }
             let content_bytes = content.as_bytes();
             let content_len = content_bytes.len();
 
@@ -104,6 +145,7 @@ impl FitsWriter {
                 if comment_start + 2 < FITS_RECORD_SIZE {
                     card[comment_start] = b'/';
                     card[comment_start + 1] = b' ';
+                    let comment = to_fits_ascii(comment);
                     let c_bytes = comment.as_bytes();
                     let c_len = c_bytes.len().min(FITS_RECORD_SIZE - comment_start - 2);
                     card[comment_start + 2..comment_start + 2 + c_len]
@@ -129,9 +171,11 @@ impl FitsWriter {
         if let Some(ref comment) = rec.comment {
             card[30] = b' ';
             card[31] = b'/';
+            card[32] = b' ';
+            let comment = to_fits_ascii(comment);
             let c_bytes = comment.as_bytes();
-            let c_len = c_bytes.len().min(FITS_RECORD_SIZE - 32);
-            card[32..32 + c_len].copy_from_slice(&c_bytes[..c_len]);
+            let c_len = c_bytes.len().min(FITS_RECORD_SIZE - 33);
+            card[33..33 + c_len].copy_from_slice(&c_bytes[..c_len]);
         }
 
         Ok(card)
@@ -159,5 +203,68 @@ impl FitsWriter {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use astroraw_models::FitsHeaderRecord;
+
+    fn card(keyword: &str, value: FitsValue, comment: Option<&str>) -> String {
+        let rec = FitsHeaderRecord {
+            keyword: keyword.into(),
+            value,
+            comment: comment.map(String::from),
+        };
+        let bytes = FitsWriter::new().format_record(&rec).unwrap();
+        String::from_utf8(bytes.to_vec()).expect("card must be valid UTF-8")
+    }
+
+    fn assert_fits_ascii(c: &str) {
+        assert_eq!(c.len(), FITS_RECORD_SIZE);
+        assert!(
+            c.bytes().all(|b| (0x20..=0x7E).contains(&b)),
+            "non-ASCII byte in card: {c:?}"
+        );
+    }
+
+    #[test]
+    fn comment_with_micro_sign_is_ascii() {
+        let c = card("XPIXSZ", FitsValue::Float(4.3), Some("Pixel width [µm]"));
+        assert_fits_ascii(&c);
+        assert!(c.contains("[um]"), "{c}");
+    }
+
+    #[test]
+    fn umlauts_in_values_are_transliterated() {
+        let c = card(
+            "SITENAME",
+            FitsValue::Str("Gartensternwarte Köln, Straße".into()),
+            Some("Site"),
+        );
+        assert_fits_ascii(&c);
+        assert!(c.contains("'Gartensternwarte Koeln, Strasse'"), "{c}");
+    }
+
+    #[test]
+    fn long_non_ascii_value_does_not_panic() {
+        let long = "ä".repeat(60); // 120 bytes, char boundary at odd offsets
+        let c = card("OBJECT", FitsValue::Str(long), None);
+        assert_fits_ascii(&c);
+    }
+
+    #[test]
+    fn single_quotes_are_doubled() {
+        let c = card("OBJECT", FitsValue::Str("Barnard's Loop".into()), None);
+        assert_fits_ascii(&c);
+        assert!(c.starts_with("OBJECT  = 'Barnard''s Loop'"), "{c}");
+    }
+
+    #[test]
+    fn history_is_ascii() {
+        let c = card("HISTORY", FitsValue::Str("Hα-Filter, 10 °C".into()), None);
+        assert_fits_ascii(&c);
+        assert!(c.contains("Ha-Filter, 10 degC"), "{c}");
     }
 }

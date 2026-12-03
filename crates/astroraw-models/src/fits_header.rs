@@ -75,7 +75,12 @@ impl FitsHeader {
         Self::default()
     }
 
-    pub fn push(&mut self, keyword: impl Into<String>, value: FitsValue, comment: impl IntoComment) {
+    pub fn push(
+        &mut self,
+        keyword: impl Into<String>,
+        value: FitsValue,
+        comment: impl IntoComment,
+    ) {
         self.records.push(FitsHeaderRecord {
             keyword: keyword.into(),
             value,
@@ -83,7 +88,12 @@ impl FitsHeader {
         });
     }
 
-    pub fn push_str(&mut self, keyword: impl Into<String>, value: impl Into<String>, comment: impl IntoComment) {
+    pub fn push_str(
+        &mut self,
+        keyword: impl Into<String>,
+        value: impl Into<String>,
+        comment: impl IntoComment,
+    ) {
         self.push(keyword, FitsValue::Str(value.into()), comment);
     }
 
@@ -91,11 +101,21 @@ impl FitsHeader {
         self.push(keyword, FitsValue::Int(value), comment);
     }
 
-    pub fn push_float(&mut self, keyword: impl Into<String>, value: f64, comment: impl IntoComment) {
+    pub fn push_float(
+        &mut self,
+        keyword: impl Into<String>,
+        value: f64,
+        comment: impl IntoComment,
+    ) {
         self.push(keyword, FitsValue::Float(value), comment);
     }
 
-    pub fn push_bool(&mut self, keyword: impl Into<String>, value: bool, comment: impl IntoComment) {
+    pub fn push_bool(
+        &mut self,
+        keyword: impl Into<String>,
+        value: bool,
+        comment: impl IntoComment,
+    ) {
         self.push(keyword, FitsValue::Bool(value), comment);
     }
 }

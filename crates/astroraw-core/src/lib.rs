@@ -14,13 +14,11 @@ use std::path::{Path, PathBuf};
 use tracing::{info, warn};
 use walkdir::WalkDir;
 
-use astroraw_models::{SessionMetadata, FrameType};
 use crate::{
-    fits::writer::FitsWriter,
-    metadata::resolver::MetadataResolver,
-    raw::reader::RawReader,
+    fits::writer::FitsWriter, metadata::resolver::MetadataResolver, raw::reader::RawReader,
     session::loader::load_session,
 };
+use astroraw_models::{FrameType, SessionMetadata};
 
 /// Top-level conversion request // everything the engine needs for one batch.
 #[derive(Debug, Clone)]
@@ -58,8 +56,10 @@ pub struct BatchSummary {
 
 /// Convert a batch of RAW files to FITS.
 pub fn convert_batch(request: &ConvertRequest) -> BatchSummary {
-    let mut summary = BatchSummary::default();
-    summary.total = request.inputs.len();
+    let mut summary = BatchSummary {
+        total: request.inputs.len(),
+        ..Default::default()
+    };
 
     for input in &request.inputs {
         let result = convert_single(input, request);
@@ -87,9 +87,7 @@ pub fn convert_single(input: &Path, request: &ConvertRequest) -> ConvertResult {
             output,
             success: false,
             warnings,
-            error: Some(format!(
-                "Output file already exists. Use --overwrite to replace it."
-            )),
+            error: Some("Output file already exists. Use --overwrite to replace it.".to_string()),
         };
     }
 
@@ -97,16 +95,27 @@ pub fn convert_single(input: &Path, request: &ConvertRequest) -> ConvertResult {
     let mut raw_meta = match RawReader::read_metadata(input) {
         Ok(m) => m,
         Err(e) => {
-            warn!("Could not read RAW metadata from {}: {}", input.display(), e);
+            warn!(
+                "Could not read RAW metadata from {}: {}",
+                input.display(),
+                e
+            );
             warnings.push(format!("Could not read RAW metadata: {}", e));
             Default::default()
         }
     };
 
     if request.dry_run {
-        let filename = input.file_name().unwrap_or_default().to_string_lossy().to_string();
+        let filename = input
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
         let resolver = MetadataResolver::new(&request.session, raw_meta, &filename);
-        let resolved = resolver.resolve(request.frame_type_override, request.object_override.as_deref());
+        let resolved = resolver.resolve(
+            request.frame_type_override,
+            request.object_override.as_deref(),
+        );
         warnings.extend(resolved.warnings);
         info!("[dry-run] Would write: {}", output.display());
         return ConvertResult {
@@ -143,9 +152,16 @@ pub fn convert_single(input: &Path, request: &ConvertRequest) -> ConvertResult {
     raw_meta.bayer_pattern = pixel_data.bayer_pattern.clone();
 
     // 4. Resolve merged metadata
-    let filename = input.file_name().unwrap_or_default().to_string_lossy().to_string();
+    let filename = input
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_string();
     let resolver = MetadataResolver::new(&request.session, raw_meta, &filename);
-    let resolved = resolver.resolve(request.frame_type_override, request.object_override.as_deref());
+    let resolved = resolver.resolve(
+        request.frame_type_override,
+        request.object_override.as_deref(),
+    );
     warnings.extend(resolved.warnings.clone());
 
     // 5. Write FITS
@@ -194,7 +210,10 @@ pub fn collect_raw_files(path: &Path, recursive: bool) -> Vec<PathBuf> {
 
 fn is_supported_raw(path: &Path) -> bool {
     match path.extension().and_then(|e| e.to_str()) {
-        Some(ext) => matches!(ext.to_uppercase().as_str(), "CR2" | "CR3" | "NEF" | "ARW" | "RAF"),
+        Some(ext) => matches!(
+            ext.to_uppercase().as_str(),
+            "CR2" | "CR3" | "NEF" | "ARW" | "RAF"
+        ),
         None => false,
     }
 }

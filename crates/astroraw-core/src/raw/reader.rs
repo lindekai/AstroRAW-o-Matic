@@ -6,8 +6,8 @@ use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
 use exif;
 use tracing::debug;
 
-use astroraw_models::RawMetadata;
 use crate::error::{AstroError, Result};
+use astroraw_models::RawMetadata;
 
 /// Raw pixel data extracted from a CR2/RAW file // preserved as Bayer mosaic.
 #[derive(Debug)]
@@ -65,7 +65,8 @@ impl RawReader {
                     if meta.date_obs.is_none() {
                         // Try both display_value and raw ASCII value
                         let s = match &field.value {
-                            exif::Value::Ascii(v) => v.first()
+                            exif::Value::Ascii(v) => v
+                                .first()
                                 .and_then(|b| std::str::from_utf8(b).ok())
                                 .unwrap_or("")
                                 .to_string(),
@@ -128,8 +129,7 @@ impl RawReader {
             return Err(AstroError::FileNotFound(path.display().to_string()));
         }
 
-        let raw = rawler::decode_file(path)
-            .map_err(|e| AstroError::RawReadError(e.to_string()))?;
+        let raw = rawler::decode_file(path).map_err(|e| AstroError::RawReadError(e.to_string()))?;
 
         let cpp = raw.cpp; // components per pixel (1 = Bayer mosaic)
         if cpp != 1 {
@@ -149,18 +149,19 @@ impl RawReader {
         let pre_crop_pattern = raw.camera.cfa.name.clone();
         // rawler's cfa.name is relative to the full sensor (0,0).
         // The crop position (crop_x, crop_y) from the full sensor determines the shift.
-        let (crop_x, crop_y) = raw.crop_area
-            .map(|c| (c.p.x, c.p.y))
-            .unwrap_or((0, 0));
+        let (crop_x, crop_y) = raw.crop_area.map(|c| (c.p.x, c.p.y)).unwrap_or((0, 0));
         let cropped_cfa_name = shift_bayer_pattern(&pre_crop_pattern, crop_x, crop_y);
-        debug!("Bayer: {} → {} (crop at full-sensor ({},{}))",
-            pre_crop_pattern, cropped_cfa_name, crop_x, crop_y);
+        debug!(
+            "Bayer: {} → {} (crop at full-sensor ({},{}))",
+            pre_crop_pattern, cropped_cfa_name, crop_x, crop_y
+        );
 
         let all_pixels: Vec<u16> = match raw.data {
             rawler::RawImageData::Integer(pixels) => pixels,
             rawler::RawImageData::Float(_) => {
                 return Err(AstroError::RawReadError(
-                    "Float RAW data is not supported. Expected 16-bit integer Bayer data.".to_string(),
+                    "Float RAW data is not supported. Expected 16-bit integer Bayer data."
+                        .to_string(),
                 ));
             }
         };
@@ -194,10 +195,17 @@ impl RawReader {
         };
 
         let bayer_pattern = cropped_cfa_name;
-        let black_level = raw.blacklevel.levels.first()
+        let black_level = raw
+            .blacklevel
+            .levels
+            .first()
             .map(|r| r.as_f32() as u16)
             .unwrap_or(0);
-        let white_level = raw.whitelevel.0.first().copied()
+        let white_level = raw
+            .whitelevel
+            .0
+            .first()
+            .copied()
             .map(|v| v as u16)
             .unwrap_or(u16::MAX);
         let wb_coeffs = raw.wb_coeffs;

@@ -1,8 +1,8 @@
 use std::fs;
 use std::path::Path;
 
-use astroraw_models::SessionMetadata;
 use crate::error::{AstroError, Result};
+use astroraw_models::SessionMetadata;
 
 pub fn load_session(path: &Path) -> Result<SessionMetadata> {
     if !path.exists() {

@@ -2,15 +2,16 @@ use std::fs::{self, File};
 use std::io::{BufWriter, Write};
 use std::path::Path;
 
-use astroraw_models::{FitsHeader, FitsValue};
 use crate::error::{AstroError, Result};
 use crate::raw::reader::RawPixelData;
+use astroraw_models::{FitsHeader, FitsValue};
 
 /// FITS block size: 2880 bytes, 80 chars per record, 36 records per block.
 const FITS_BLOCK_SIZE: usize = 2880;
 const FITS_RECORD_SIZE: usize = 80;
 const FITS_RECORDS_PER_BLOCK: usize = 36;
 
+#[derive(Default)]
 pub struct FitsWriter;
 
 impl FitsWriter {
@@ -46,7 +47,7 @@ impl FitsWriter {
         records.push(end_card);
 
         // Pad to block boundary
-        while records.len() % FITS_RECORDS_PER_BLOCK != 0 {
+        while !records.len().is_multiple_of(FITS_RECORDS_PER_BLOCK) {
             records.push([b' '; FITS_RECORD_SIZE]);
         }
 
@@ -57,7 +58,10 @@ impl FitsWriter {
         Ok(())
     }
 
-    fn format_record(&self, rec: &astroraw_models::FitsHeaderRecord) -> Result<[u8; FITS_RECORD_SIZE]> {
+    fn format_record(
+        &self,
+        rec: &astroraw_models::FitsHeaderRecord,
+    ) -> Result<[u8; FITS_RECORD_SIZE]> {
         let mut card = [b' '; FITS_RECORD_SIZE];
 
         let kw = rec.keyword.as_bytes();
@@ -82,7 +86,11 @@ impl FitsWriter {
         if let FitsValue::Str(s) = &rec.value {
             // Max string content: 68 chars (card[10..78], leaving room for two quotes)
             let max_str = 68usize;
-            let content = if s.len() > max_str { &s[..max_str] } else { s.as_str() };
+            let content = if s.len() > max_str {
+                &s[..max_str]
+            } else {
+                s.as_str()
+            };
             let content_bytes = content.as_bytes();
             let content_len = content_bytes.len();
 
@@ -91,7 +99,7 @@ impl FitsWriter {
             card[11 + content_len] = b'\'';
 
             // Comment after closing quote // must start at col 32+ and fit in card
-            let comment_start = (11 + content_len + 1).max(32).min(FITS_RECORD_SIZE - 2);
+            let comment_start = (11 + content_len + 1).clamp(32, FITS_RECORD_SIZE - 2);
             if let Some(ref comment) = rec.comment {
                 if comment_start + 2 < FITS_RECORD_SIZE {
                     card[comment_start] = b'/';
@@ -108,7 +116,7 @@ impl FitsWriter {
         // Numeric / bool values // right-justified in columns 11-30
         let value_str = match &rec.value {
             FitsValue::Bool(b) => format!("{:>20}", if *b { "T" } else { "F" }),
-            FitsValue::Int(i)  => format!("{:>20}", i),
+            FitsValue::Int(i) => format!("{:>20}", i),
             FitsValue::Float(f) => format!("{:>20.6E}", f),
             FitsValue::Str(_) => unreachable!(),
         };

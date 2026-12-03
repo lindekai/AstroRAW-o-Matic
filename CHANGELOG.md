@@ -23,6 +23,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - ROWORDER entfernt — verursachte Bild-Flip und Bayer-Pattern-Verschiebung in Siril
 - clearAll() in der GUI synchronisiert korrekt zurück zu `selectedFiles` im Parent
 
+### Maintenance
+- CI green again: `cargo fmt`, all clippy findings fixed (`-D warnings`), unused dependencies removed
+- Minimum Rust version is now 1.87
+
 ### Docs
 - HANDOVER.md für Session-Kontinuität bei Wechsel auf andere Rechner
 

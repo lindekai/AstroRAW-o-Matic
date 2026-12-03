@@ -6,8 +6,7 @@ pub mod session;
 pub use fits_header::{FitsHeader, FitsHeaderRecord, FitsValue, IntoComment};
 pub use frame::FrameType;
 pub use metadata::{
-    CameraMetadata, EquipmentMetadata, FilterWheelMetadata, FocuserMetadata,
-    LocationMetadata, MountMetadata, RawMetadata, RotatorMetadata,
-    TargetMetadata, WeatherMetadata, WcsMetadata,
+    CameraMetadata, EquipmentMetadata, FilterWheelMetadata, FocuserMetadata, LocationMetadata,
+    MountMetadata, RawMetadata, RotatorMetadata, TargetMetadata, WcsMetadata, WeatherMetadata,
 };
 pub use session::{FileOverride, OutputOptions, SessionMetadata};

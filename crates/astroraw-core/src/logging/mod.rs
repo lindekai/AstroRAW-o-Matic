@@ -2,8 +2,7 @@ use tracing_subscriber::EnvFilter;
 
 pub fn init_logging(verbose: bool, json: bool) {
     let level = if verbose { "debug" } else { "info" };
-    let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new(level));
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(level));
 
     if json {
         tracing_subscriber::fmt()

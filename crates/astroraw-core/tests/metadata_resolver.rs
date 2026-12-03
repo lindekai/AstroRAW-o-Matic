@@ -22,7 +22,12 @@ fn resolves_mandatory_keywords() {
     let resolver = MetadataResolver::new(&session, raw, "test.CR2");
     let resolved = resolver.resolve(None, None);
 
-    let keywords: Vec<&str> = resolved.header.records.iter().map(|r| r.keyword.as_str()).collect();
+    let keywords: Vec<&str> = resolved
+        .header
+        .records
+        .iter()
+        .map(|r| r.keyword.as_str())
+        .collect();
     assert!(keywords.contains(&"SIMPLE"));
     assert!(keywords.contains(&"BITPIX"));
     assert!(keywords.contains(&"NAXIS"));
@@ -38,22 +43,36 @@ fn resolves_camera_and_exposure() {
     let resolver = MetadataResolver::new(&session, raw, "test.CR2");
     let resolved = resolver.resolve(None, None);
 
-    let instrume = resolved.header.records.iter().find(|r| r.keyword == "INSTRUME");
+    let instrume = resolved
+        .header
+        .records
+        .iter()
+        .find(|r| r.keyword == "INSTRUME");
     assert!(instrume.is_some());
 
-    let exptime = resolved.header.records.iter().find(|r| r.keyword == "EXPTIME");
+    let exptime = resolved
+        .header
+        .records
+        .iter()
+        .find(|r| r.keyword == "EXPTIME");
     assert!(exptime.is_some());
 }
 
 #[test]
 fn cli_frame_type_overrides_session() {
-    let mut session = SessionMetadata::default();
-    session.frame_type = Some(FrameType::Light);
+    let session = SessionMetadata {
+        frame_type: Some(FrameType::Light),
+        ..Default::default()
+    };
     let raw = make_raw_meta();
     let resolver = MetadataResolver::new(&session, raw, "test.CR2");
     let resolved = resolver.resolve(Some(FrameType::Dark), None);
 
-    let imagetyp = resolved.header.records.iter().find(|r| r.keyword == "IMAGETYP");
+    let imagetyp = resolved
+        .header
+        .records
+        .iter()
+        .find(|r| r.keyword == "IMAGETYP");
     assert!(imagetyp.is_some());
     if let astroraw_models::FitsValue::Str(ref v) = imagetyp.unwrap().value {
         assert_eq!(v, "DARK");
@@ -62,13 +81,19 @@ fn cli_frame_type_overrides_session() {
 
 #[test]
 fn cli_object_overrides_session() {
-    let mut session = SessionMetadata::default();
-    session.object = Some("M31".to_string());
+    let session = SessionMetadata {
+        object: Some("M31".to_string()),
+        ..Default::default()
+    };
     let raw = make_raw_meta();
     let resolver = MetadataResolver::new(&session, raw, "test.CR2");
     let resolved = resolver.resolve(None, Some("NGC 7000"));
 
-    let object = resolved.header.records.iter().find(|r| r.keyword == "OBJECT");
+    let object = resolved
+        .header
+        .records
+        .iter()
+        .find(|r| r.keyword == "OBJECT");
     assert!(object.is_some());
     if let astroraw_models::FitsValue::Str(ref v) = object.unwrap().value {
         assert_eq!(v, "NGC 7000");

@@ -1,5 +1,5 @@
 use astroraw_core::{collect_raw_files, convert_batch, load_session_file, ConvertRequest};
-use astroraw_models::{FrameType, SessionMetadata, OutputOptions};
+use astroraw_models::{FrameType, OutputOptions, SessionMetadata};
 
 use crate::args::ConvertArgs;
 use crate::display;
@@ -45,8 +45,7 @@ pub fn run(args: ConvertArgs, verbose: bool) -> i32 {
     eprintln!("  Found {} RAW file(s) to convert.", files.len());
 
     let frame_type_override = args.r#type.as_deref().and_then(parse_frame_type);
-    let object_override = args.object.clone()
-        .or_else(|| session.object.clone());
+    let object_override = args.object.clone().or_else(|| session.object.clone());
 
     let request = ConvertRequest {
         inputs: files,

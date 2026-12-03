@@ -84,7 +84,7 @@ Stand: Architektur und C#-Grundgerüst stehen – [Details unten](#-das-nina-plu
 
 <p align="center">
   <img src="docs/images/m42-siril.jpg" alt="M 42, Orionnebel: einzelnes 120-Sekunden-Sub einer Canon EOS 600D, mit AstroRAW-o-Matic konvertiert und in Siril mit dem Bayer-Pattern aus dem FITS-Header debayert" width="85%">
-  <br><sub>M 42 – ein <b>einzelnes</b> 120-s-Sub, Canon EOS 600D, ISO 800, aufgenommen mit N.I.N.A.<br>
+  <br><sub>M 42 – ein <b>einzelnes</b> 120-s-Sub, Canon EOS 600D, ISO 800 · Skywatcher 200/1000 PDS, Baader MPCC Mark III, UV/IR-Cut · aufgenommen mit N.I.N.A.<br>
   Mit AstroRAW-o-Matic konvertiert, in Siril 1.4 mit dem Pattern aus dem Header debayert (<i>„Filter Pattern: GBRG from header"</i>), nur Autostretch. Kein Stacking, keine Kalibrierung.</sub>
 </p>
 
@@ -297,8 +297,24 @@ Keine Konkurrenz zu PixInsight, Siril oder DeepSkyStacker, sondern der Schritt *
 
 ## 🙏 Credits
 
+<p align="center">
+  <a href="https://discord.gg/mvgC6aXY">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark-matters-white.svg">
+      <img alt="Dark-Matters-Logo" src="docs/images/dark-matters-black.svg" width="120">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <b>Dark Matters – Astro Community</b><br>
+  AstroRAW-o-Matic entsteht in und mit der Dark-Matters-Community – Ideen, Testdaten,<br>
+  Feedback und First-Light-Fotos kommen von dort. Fragen und Diskussionen sind willkommen:<br>
+  <a href="https://discord.gg/mvgC6aXY"><img alt="Dark Matters auf Discord beitreten" src="https://img.shields.io/badge/Discord-Dark%20Matters%20beitreten-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+</p>
+
 - **Autor:** Kai Linde – [github.com/lindekai](https://github.com/lindekai)
-- **Community:** [Dark Matters Discord](https://discord.gg/mvgC6aXY) – Fragen, Feedback, First-Light-Fotos
+- **Community:** [Dark Matters – Astro Community](https://discord.gg/mvgC6aXY)
 - **Bibliotheken:** [rawler](https://github.com/dnglab/dnglab) (RAW-Dekodierung), [kamadak-exif](https://github.com/kamadak/exif-rs), [clap](https://github.com/clap-rs/clap), [Tauri](https://tauri.app), [Svelte](https://svelte.dev) – siehe [Lizenzhinweise](docs/LICENSE_NOTES.md)
 
 ## 📄 Lizenz

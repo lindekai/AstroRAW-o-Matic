@@ -69,8 +69,8 @@ def fits_card(t, x, y):
     raw, gui = "raw", "gui"
     lines = [("INSTRUME", "'Canon EOS 600D'", raw), ("EXPTIME", "120.0", raw), ("ISOSPEED", "800", raw),
              ("DATE-OBS", "'2024-01-20T01:40'", raw), ("BAYERPAT", "'GBRG'", raw), ("PEDESTAL", "2046", raw),
-             ("OBJECT", "'M 42'", gui), ("TELESCOP", "'Skywatcher 80ED'", gui), ("FOCALLEN", "600.0", gui),
-             ("FILTER", "'UV/IR'", gui), ("OBSERVER", "'Kai Linde'", gui), ("SITENAME", "'Backyard'", gui)]
+             ("OBJECT", "'M 42'", gui), ("TELESCOP", "'Skywatcher 200/1000 PDS'", gui), ("FOCALLEN", "1000.0", gui),
+             ("FOCRATIO", "5.0", gui), ("FILTER", "'UV/IR Cut'", gui), ("OBSERVER", "'Kai Linde'", gui)]
     s = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{t["card"]}" stroke="{t["cardline"]}"/>',
          f'<text x="{x + 20}" y="{y + 34}" font-family="{MONO}" font-size="15" font-weight="700" fill="{t["title"]}">M42_0034.fits</text>',
          f'<line x1="{x + 20}" y1="{y + 48}" x2="{x + w - 20}" y2="{y + 48}" stroke="{t["cardline"]}"/>']

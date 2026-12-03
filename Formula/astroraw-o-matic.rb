@@ -1,8 +1,8 @@
 class AstrorawOMatic < Formula
   desc "Mostly harmless RAW conversion // DSLR RAW to FITS for astrophotography"
   homepage "https://github.com/lindekai/AstroRAW-o-Matic"
-  url "https://github.com/lindekai/AstroRAW-o-Matic/archive/refs/tags/v0.3.0.tar.gz"
-  sha256 "PLACEHOLDER_SHA256"
+  url "https://github.com/lindekai/AstroRAW-o-Matic/archive/refs/tags/v0.4.0.tar.gz"
+  sha256 "0d773f07792aa3e04bf22c43f162116d04fd518a4bcb2b334b24068c77f1951e"
   license "MIT"
   head "https://github.com/lindekai/AstroRAW-o-Matic.git", branch: "main"
 

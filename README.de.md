@@ -20,37 +20,73 @@
 </p>
 
 <p align="center">
-  <a href="#-highlights"><b>Highlights</b></a> ·
+  <a href="#-zwei-ziele"><b>Ziele</b></a> ·
+  <a href="#-der-konverter"><b>Konverter</b></a> ·
   <a href="#%EF%B8%8F-die-gui"><b>GUI</b></a> ·
-  <a href="#-vorher--nachher-in-siril"><b>Siril</b></a> ·
+  <a href="#-das-nina-plugin"><b>N.I.N.A.-Plugin</b></a> ·
   <a href="#-installation"><b>Installation</b></a> ·
   <a href="#%EF%B8%8F-cli"><b>CLI</b></a> ·
-  <a href="docs/USER_GUIDE.de.md"><b>Handbuch</b></a> ·
   <a href="#%EF%B8%8F-roadmap"><b>Roadmap</b></a> ·
   <a href="CONTRIBUTING.md"><b>Mitmachen</b></a>
 </p>
 
 <p align="center">
-  <b>Deine DSLR-RAWs als saubere, reproduzierbare FITS – bevor das Stacking überhaupt anfängt.</b><br>
-  AstroRAW-o-Matic schreibt die unveränderten Bayer-Daten deiner Canon-CR2-Dateien in FITS,<br>
-  mit einem vollständigen Astro-Header, den <a href="https://siril.org">Siril</a>, PixInsight und <a href="https://nighttime-imaging.eu/">N.I.N.A.</a>-Tools sofort verstehen.
+  <b>RAW zu FITS – und die FITS wissen tatsächlich, was sie sind.</b><br>
+  AstroRAW-o-Matic macht aus Canon-DSLR-RAWs FITS-Dateien, in deren Header echte Daten stehen:<br>
+  Kamerawerte aus dem RAW, dazu Teleskop, Filter, Objekt und Standort, die du in der GUI einträgst.
 </p>
 
 > *„Der Weltraum ist groß. Wirklich groß. Du wirst einfach nicht glauben, wie gewaltig, ungeheuer, umwerfend groß er ist. Und CR2-Dateien, wie sich herausstellt, auch."*
 
 ---
 
-## ✨ Highlights
+## 🎯 Zwei Ziele
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🧾 Der Konverter – heute verfügbar
+
+RAW rein, FITS raus – **mit vollständigem, korrektem Header**. Teleskop, Brennweite, Filter,
+Objekt, Beobachter und Standort kommen aus einem Session-Formular in der GUI (oder einer
+JSON-Datei); Belichtung, ISO, Bayer-Pattern und Schwarzwert direkt aus dem RAW.
+
+Und nebenbei: eine ganze Nacht RAWs in einem Rutsch konvertiert.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔭 Das N.I.N.A.-Plugin – das finale Ziel
+
+Eine DSLR in [N.I.N.A.](https://nighttime-imaging.eu/) speichert CR2s – das Plugin macht aus
+jedem neuen Frame **noch während der Session** ein FITS, mit den Metadaten, die N.I.N.A.
+ohnehin kennt: Zielkoordinaten, Filterrad, Fokussierer, Temperaturen, Guiding.
+
+Stand: Architektur und C#-Grundgerüst stehen – [Details unten](#-das-nina-plugin).
+
+</td>
+</tr>
+</table>
+
+## 🧾 Der Konverter
 
 | | |
 |---|---|
-| 🧩 **Echtes RAW, kein Debayering** | Das 14-Bit-Bayer-Mosaik landet 1:1 im FITS (BITPIX 16). Debayert wird dort, wo es hingehört: in deiner Stacking-Software. |
-| 🎯 **Korrektes Bayer-Pattern** | Das Pattern wird für den *beschnittenen* Sensorbereich berechnet – eine Canon 600D liefert `GBRG`, nicht `RGGB`. Die photometrische Farbkalibrierung in Siril stimmt mit dem direkten CR2-Import überein (< 3 % Abweichung). |
-| 🏷️ **62 N.I.N.A.-kompatible Keywords** | `BAYERPAT`, `PEDESTAL`, `EXPTIME`, `ISOSPEED`, `FOCRATIO`, Standort, Teleskop, Filter … genau das, was die Bearbeitungstools erwarten. |
-| 🔁 **Reproduzierbar** | Ein Session-JSON beschreibt Ausrüstung und Nacht. Dieselbe Konvertierung Monate später – und dieselben FITS kommen heraus. |
-| 🖥️ **GUI und CLI** | Drag & Drop in der Tauri-GUI oder skriptbar auf der Kommandozeile. Beide nutzen dieselbe Engine. |
-| 🧪 **Dry-Run & Overrides** | Sehen, was passieren würde, bevor etwas geschrieben wird. Einzelne Dateien im Session-JSON als Dark/Flat/Bias markieren. |
-| 🦀 **Reines Rust** | Keine C-Abhängigkeiten, ein Binary pro Plattform. macOS (Apple Silicon & Intel), Windows, Linux. |
+| 🏷️ **Header mit echten Daten** | Bis zu 62 N.I.N.A.-kompatible Keywords – `OBJECT`, `TELESCOP`, `FOCALLEN`, `FILTER`, `SITELAT` … statt eines leeren FITS, das nur seine Pixelgröße kennt. |
+| 🧩 **Echtes RAW, kein Debayering** | Das 14-Bit-Bayer-Mosaik landet 1:1 im FITS (BITPIX 16). Debayert wird in deiner Stacking-Software. |
+| 🎯 **Korrektes Bayer-Pattern** | Berechnet für den *beschnittenen* Sensorbereich – eine Canon 600D liefert `GBRG`, nicht `RGGB`. Dazu `PEDESTAL`, damit Siril den Schwarzwert abzieht. |
+| 🔁 **Reproduzierbar** | Die Session ist eine JSON-Datei. Gleiche Eingabe Monate später → gleiche FITS. |
+| ⚡ **Schnelle Stapelkonvertierung** | Ein ganzer Ordner auf einmal, rekursiv, mit Dry-Run und Overrides pro Datei (Dark/Flat/Bias). |
+| 🦀 **Reines Rust** | Keine C-Abhängigkeiten, ein Binary pro Plattform: macOS (Apple Silicon & Intel), Windows, Linux. |
+
+### Das Ergebnis in Siril
+
+<p align="center">
+  <img src="docs/images/m42-siril.jpg" alt="M 42, Orionnebel: einzelnes 120-Sekunden-Sub einer Canon EOS 600D, mit AstroRAW-o-Matic konvertiert und in Siril mit dem Bayer-Pattern aus dem FITS-Header debayert" width="85%">
+  <br><sub>M 42 – ein <b>einzelnes</b> 120-s-Sub, Canon EOS 600D, ISO 800, aufgenommen mit N.I.N.A.<br>
+  Mit AstroRAW-o-Matic konvertiert, in Siril 1.4 mit dem Pattern aus dem Header debayert (<i>„Filter Pattern: GBRG from header"</i>), nur Autostretch. Kein Stacking, keine Kalibrierung.</sub>
+</p>
 
 ## 🖥️ Die GUI
 
@@ -59,25 +95,47 @@
   <br><sub>Links das Session-Formular, rechts die RAW-Dateien – v0.4.0 unter macOS</sub>
 </p>
 
-- 📂 **Drag & Drop** von Dateien und ganzen Ordnern direkt aus Finder / Explorer – CR2s werden rekursiv gefunden
-- 📝 **Session-Formular** mit Datum/Uhrzeit aus EXIF vorbelegt, Filterliste (UV/IR, DNB, Hα, OIII, SII, LRGB)
-- 💾 **Session-JSON laden / speichern** über die Toolbar – dieselbe Datei, die auch die CLI liest
+Alles, was du links einträgst, steht danach im Header jeder konvertierten Datei:
+
+| GUI-Feld | FITS-Keyword |
+|---|---|
+| Objekt · Beobachter · Frame-Typ · Filter | `OBJECT` · `OBSERVER` · `IMAGETYP` · `FILTER` |
+| Session-Datum / -Uhrzeit (aus EXIF vorbelegt) | `DATE-OBS` |
+| Teleskop / Objektiv · Brennweite · Öffnung | `TELESCOP` · `FOCALLEN` · `APTDIA` → `FOCRATIO` berechnet |
+| Pixelgröße X / Y | `XPIXSZ` · `YPIXSZ` |
+| Standortname · Breite · Länge · Höhe | `SITENAME` · `SITELAT` · `SITELONG` · `SITEELEV` |
+| *automatisch aus dem RAW* | `INSTRUME` `EXPTIME` `ISOSPEED` `BAYERPAT` `PEDESTAL` `WHITELEV` `BITDEPTH` … |
+
+- 📂 **Drag & Drop** von Dateien und ganzen Ordnern – CR2s werden rekursiv gefunden
+- 💾 **Session-JSON laden / speichern** – eine Datei pro Setup, auch für die CLI nutzbar
 - ▶️ **Nach FITS konvertieren** mit Ergebnis pro Datei (✓ / ✗)
 
-## 🔬 Vorher / Nachher in Siril
+## 🔭 Das N.I.N.A.-Plugin
 
-<table>
-  <tr>
-    <td align="center" width="50%"><img src="docs/images/siril-before.png" alt="Siril: RAW-Frame ohne korrektes Bayer-Pattern geöffnet – falsche Farben"></td>
-    <td align="center" width="50%"><img src="docs/images/siril-after.png" alt="Siril: FITS aus AstroRAW-o-Matic, mit korrektem GBRG-Pattern debayert"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>Vorher</b> – falsches Bayer-Pattern, Schwarzwert nicht abgezogen</sub></td>
-    <td align="center"><sub><b>Nachher</b> – <code>BAYERPAT = 'GBRG'</code> und <code>PEDESTAL</code> aus dem Header, Siril debayert korrekt</sub></td>
-  </tr>
-</table>
+Das Plugin ist das finale Ziel: **konvertieren, während die Session läuft**, mit Metadaten,
+die nur N.I.N.A. kennt.
 
-Siril liest `BAYERPAT` und `PEDESTAL` direkt aus dem Header – keine manuelle Pattern-Auswahl, kein Farbstich nach dem Debayering.
+```mermaid
+flowchart LR
+    N["🔭 N.I.N.A.-Sequenz<br/>Canon-DSLR"] -->|Bild gespeichert| P["AstroRAW-o-Matic<br/>Bridge-Plugin (C#)"]
+    P -->|"session.json<br/>Ziel-RA/Dec, Filter,<br/>Fokus, Temperaturen, Guiding"| C["astroraw-o-matic CLI"]
+    N -.->|CR2| C
+    C --> F["📄 FITS<br/>vollständiger Header"]
+```
+
+Das Plugin enthält **keine Konvertierungslogik** – es sammelt die Metadaten und ruft dieselbe
+Rust-Engine auf wie CLI und GUI. Jedes FITS ist also identisch, egal wie es entstanden ist.
+
+| Baustein | Stand |
+|---|---|
+| Architektur & Datenfluss N.I.N.A. → Session-JSON → CLI | ✅ |
+| `MetadataBuilder` – N.I.N.A.-Kontext → Session-JSON | ✅ Grundgerüst |
+| `BridgeService` – ruft die CLI asynchron auf | ✅ Grundgerüst |
+| Einstellungsansicht (WPF) | ✅ Entwurf |
+| N.I.N.A.-`IPlugin`-Implementierung | 🚧 offen |
+| Test in einer echten N.I.N.A.-Session, Release im Plugin-Manager | 🔜 |
+
+Details und UI-Vorschau: [`integrations/nina-plugin/`](integrations/nina-plugin/).
 
 ## 🚀 Installation
 
@@ -200,12 +258,6 @@ crates/
 integrations/
 └── nina-plugin/       N.I.N.A.-Bridge-Plugin-Scaffold (C#)
 ```
-
-### 🔭 N.I.N.A.-Integration
-
-Ein **Bridge-Plugin** für [N.I.N.A.](https://nighttime-imaging.eu/) ist in Arbeit: Es sammelt die Session-Metadaten
-aus N.I.N.A., schreibt ein `session.json` und ruft für jedes neue Frame die CLI auf. Das Plugin enthält **keine
-Konvertierungslogik** – die bleibt im Rust-Core. Details in [`integrations/nina-plugin/`](integrations/nina-plugin/).
 
 ## 📷 Unterstützte Formate
 

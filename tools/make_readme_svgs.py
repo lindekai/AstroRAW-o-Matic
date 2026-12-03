@@ -56,7 +56,7 @@ def raw_card(t, x, y):
     s = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{t["card"]}" stroke="{t["cardline"]}"/>',
          # Eselsohr
          f'<path d="M{x + w - 34} {y} L{x + w} {y + 34} L{x + w - 34} {y + 34} Z" fill="{t["cardline"]}"/>',
-         f'<text x="{x + 20}" y="{y + 36}" font-family="{MONO}" font-size="15" font-weight="700" fill="{t["title"]}">IMG_0042.CR2</text>',
+         f'<text x="{x + 20}" y="{y + 36}" font-family="{MONO}" font-size="15" font-weight="700" fill="{t["title"]}">M42_0034.CR2</text>',
          f'<text x="{x + 20}" y="{y + 58}" font-family="{FONT}" font-size="12" fill="{t["sub"]}">Canon EOS 600D · 14-bit</text>',
          bayer(x + 20, y + 74, 20, 8),
          f'<text x="{x + 20}" y="{y + 254}" font-family="{FONT}" font-size="12" fill="{t["sub"]}">{tr("RAW-Mosaik, GBRG", "RAW mosaic, GBRG")}</text>']
@@ -64,21 +64,28 @@ def raw_card(t, x, y):
 
 
 def fits_card(t, x, y):
+    """FITS-Header: blau = aus dem RAW, orange = in der GUI eingetragen."""
     w, h = 330, 300
-    lines = [("SIMPLE", "T"), ("BITPIX", "16"), ("NAXIS1", "5184"), ("NAXIS2", "3456"),
-             ("INSTRUME", "'Canon EOS 600D'"), ("EXPTIME", "180.0"), ("ISOSPEED", "800"),
-             ("BAYERPAT", "'GBRG'"), ("PEDESTAL", "2048"), ("IMAGETYP", "'LIGHT'"),
-             ("OBJECT", "'M31'"), ("FOCRATIO", "5.0"), ("SWCREATE", "'AstroRAW-o-Matic'")]
+    raw, gui = "raw", "gui"
+    lines = [("INSTRUME", "'Canon EOS 600D'", raw), ("EXPTIME", "120.0", raw), ("ISOSPEED", "800", raw),
+             ("DATE-OBS", "'2024-01-20T01:40'", raw), ("BAYERPAT", "'GBRG'", raw), ("PEDESTAL", "2046", raw),
+             ("OBJECT", "'M 42'", gui), ("TELESCOP", "'Skywatcher 80ED'", gui), ("FOCALLEN", "600.0", gui),
+             ("FILTER", "'UV/IR'", gui), ("OBSERVER", "'Kai Linde'", gui), ("SITENAME", "'Backyard'", gui)]
     s = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{t["card"]}" stroke="{t["cardline"]}"/>',
-         f'<text x="{x + 20}" y="{y + 34}" font-family="{MONO}" font-size="15" font-weight="700" fill="{t["title"]}">IMG_0042.fits</text>',
-         f'<text x="{x + w - 20}" y="{y + 34}" text-anchor="end" font-family="{FONT}" font-size="12" fill="{t["accent"]}" font-weight="700">'
-         f'{tr("62 Keywords", "62 keywords")}</text>',
+         f'<text x="{x + 20}" y="{y + 34}" font-family="{MONO}" font-size="15" font-weight="700" fill="{t["title"]}">M42_0034.fits</text>',
          f'<line x1="{x + 20}" y1="{y + 48}" x2="{x + w - 20}" y2="{y + 48}" stroke="{t["cardline"]}"/>']
-    for i, (k, v) in enumerate(lines):
-        ly = y + 70 + i * 17.5
+    for i, (k, v, src) in enumerate(lines):
+        ly = y + 72 + i * 17.5
+        kc = t["key"] if src == raw else t["accent"]
         s.append(f'<text x="{x + 20}" y="{ly:.1f}" font-family="{MONO}" font-size="12.5" xml:space="preserve">'
-                 f'<tspan fill="{t["key"]}">{k:<8}</tspan><tspan fill="{t["sub"]}">= </tspan>'
-                 f'<tspan fill="{t["val"]}">{v}</tspan></text>')
+                 f'<tspan fill="{kc}" font-weight="700">{k:<8}</tspan><tspan fill="{t["sub"]}">= </tspan>'
+                 f'<tspan fill="{t["code"]}">{v}</tspan></text>')
+    # Legende
+    ly = y + h - 18
+    s.append(f'<circle cx="{x + 26}" cy="{ly - 4}" r="4" fill="{t["key"]}"/>'
+             f'<text x="{x + 36}" y="{ly}" font-family="{FONT}" font-size="12" fill="{t["sub"]}">{tr("aus dem RAW", "from the RAW")}</text>'
+             f'<circle cx="{x + 146}" cy="{ly - 4}" r="4" fill="{t["accent"]}"/>'
+             f'<text x="{x + 156}" y="{ly}" font-family="{FONT}" font-size="12" fill="{t["sub"]}">{tr("aus der GUI / N.I.N.A.", "from the GUI / N.I.N.A.")}</text>')
     return "".join(s)
 
 
@@ -94,9 +101,9 @@ def hero(theme):
         r = rnd.choice([0.6, 0.8, 1.0, 1.2, 1.6])
         stars.append(f'<circle cx="{sx:.0f}" cy="{sy:.0f}" r="{r}" fill="{t["star"]}" opacity="{rnd.uniform(0.25, 0.9):.2f}"/>')
 
-    chips = [(tr("◉  Canon CR2", "◉  Canon CR2"), 150),
-             (tr("▦  Bayer-RAW, kein Debayer", "▦  Bayer RAW, no debayer"), 236 if LANG == "de" else 222),
-             (tr("↻  reproduzierbar", "↻  reproducible"), 170)]
+    chips = [(tr("◉  Canon CR2 → FITS", "◉  Canon CR2 → FITS"), 180),
+             (tr("✎  Metadaten per GUI", "✎  Metadata via GUI"), 182 if LANG == "de" else 172),
+             (tr("◎  N.I.N.A.-Plugin", "◎  N.I.N.A. plugin"), 162)]
     chip_svg, cx = [], 72
     for label, cw in chips:
         chip_svg.append(f'<rect x="{cx}" y="320" width="{cw}" height="40" rx="20" fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
@@ -123,8 +130,8 @@ def hero(theme):
   <g font-family="{FONT}">
     <text x="72" y="112" font-size="15" font-weight="700" letter-spacing="2.4" fill="{t["accent"]}">{tr("DSLR-RAW → FITS · RUST · CLI + GUI", "DSLR RAW → FITS · RUST · CLI + GUI")}</text>
     <text x="70" y="184" font-size="64" font-weight="800" letter-spacing="-1.8" fill="{t["title"]}">AstroRAW<tspan fill="{t["accent"]}">-o-</tspan>Matic</text>
-    <text x="72" y="232" font-size="22" fill="{t["sub"]}">{tr("Mostly harmless RAW conversion.", "Mostly harmless RAW conversion.")}</text>
-    <text x="72" y="264" font-size="20" fill="{t["sub"]}">{tr("Der saubere erste Schritt vor Siril, PixInsight &amp; Co.", "The clean first step before Siril, PixInsight &amp; co.")}</text>
+    <text x="72" y="232" font-size="22" fill="{t["sub"]}">{tr("RAW zu FITS – mit echten Metadaten im Header.", "RAW to FITS – with real metadata in the header.")}</text>
+    <text x="72" y="264" font-size="20" fill="{t["sub"]}">{tr("Mostly harmless RAW conversion.", "Mostly harmless RAW conversion.")}</text>
     {"".join(chip_svg)}
   </g>
   <g filter="url(#sh)">{raw_card(t, rx, ry)}</g>
